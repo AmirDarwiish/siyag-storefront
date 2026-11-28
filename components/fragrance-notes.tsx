@@ -5,7 +5,7 @@ import {noteName} from "@/lib/scent-profile";
 import {useStore} from "./store-context";
 
 const noteVisuals:{match:RegExp;icon:LucideIcon;tone:string}[]=[
-  {match:/bergamot|lemon|orange|mandarin|tangerine|citrus|neroli/,icon:Citrus,tone:"citrus"},
+  {match:/bergamot|grapefruit|lemon|orange|mandarin|tangerine|citrus|neroli/,icon:Citrus,tone:"citrus"},
   {match:/apple|pear|peach|fruit|lychee/,icon:Apple,tone:"fruit"},
   {match:/berry|currant|cherry/,icon:Cherry,tone:"fruit"},
   {match:/rose|jasmine|flower|lavender|magnolia|blossom|iris/,icon:Flower2,tone:"floral"},

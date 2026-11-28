@@ -876,21 +876,29 @@ export const publishedProducts:Product[]=[
     "slug": "siyag-14",
     "nameEn": "SIYAG 14",
     "nameAr": "SIYAG 14",
-    "descriptionEn": "Refined woods with a confident, dressed-up presence. A polished signature for formal moments and a quietly distinctive style.",
-    "descriptionAr": "أخشاب أنيقة بحضور واثق يناسب المناسبات الرسمية؛ توقيع راقٍ لمن يحب التميز بهدوء.",
+    "descriptionEn": "Bright pineapple, grapefruit and bergamot open into jasmine, patchouli and cedarwood. Oakmoss and crisp woods give this fresh, unisex scent an elegant chypre finish.",
+    "descriptionAr": "افتتاحية منعشة من الأناناس والجريب فروت والبرغموت، بعدها ياسمين وباتشولي وخشب الأرز. طحلب البلوط والأخشاب بيضيفوا عمق شيبر أنيق يناسب الرجال والنساء.",
     "brand": "SIYAG",
     "family": "woody",
     "concentration": "parfum",
-    "audience": "men",
-    "topNotes": [],
-    "heartNotes": [],
+    "audience": "unisex",
+    "topNotes": [
+      "Pineapple | أناناس",
+      "Grapefruit | جريب فروت",
+      "Bergamot | برغموت"
+    ],
+    "heartNotes": [
+      "Cedarwood | خشب الأرز",
+      "Patchouli | باتشولي",
+      "Jasmine | ياسمين"
+    ],
     "baseNotes": [
-      "Sandalwood | خشب الصندل",
-      "Labdanum | لابدانوم",
-      "Amber Woods | أخشاب عنبرية"
+      "Clearwood | كليروود",
+      "Oakmoss | طحلب البلوط",
+      "Dry Timberwood | أخشاب جافة"
     ],
     "images": [
-      "/brand/numbered/siyag-14-studio.webp",
+      "/brand/numbered/siyag-14-hacivat.webp",
       "/brand/numbered/siyag-14-photo-v2.webp"
     ],
     "featured": false,
@@ -898,11 +906,11 @@ export const publishedProducts:Product[]=[
       "signature"
     ],
     "inspiration": {
-      "nameEn": "BLEU DE CHANEL L’EXCLUSIF",
-      "nameAr": "بلو دي شانيل ليكسكلوسيف",
-      "descriptionEn": "Inspired by BLEU DE CHANEL L’EXCLUSIF.",
-      "descriptionAr": "مستوحى من بلو دي شانيل ليكسكلوسيف.",
-      "imageUrl": "/brand/inspiration/catalog-15-3d-v2.webp"
+      "nameEn": "Nishane Hacivat",
+      "nameAr": "نيشاني هاشيفات",
+      "descriptionEn": "Inspired by Nishane Hacivat.",
+      "descriptionAr": "مستوحى من نيشاني هاشيفات.",
+      "imageUrl": "/brand/inspiration/hacivat-3d.webp"
     },
     "variants": [
       {
@@ -926,9 +934,9 @@ export const publishedProducts:Product[]=[
     ],
     "seo": {
       "titleEn": "SIYAG 14",
-      "descriptionEn": "Refined woods with a confident, dressed-up presence. A polished signature for formal moments and a quietly distinctive style."
+      "descriptionEn": "Bright pineapple, grapefruit and bergamot open into jasmine, patchouli and cedarwood. Oakmoss and crisp woods give this fresh, unisex scent an elegant chypre finish."
     },
-    "notesImageUrl": "/brand/numbered/siyag-14-studio.webp"
+    "notesImageUrl": "/brand/numbered/siyag-14-hacivat.webp"
   },
   {
     "id": "51780f2c-8ae5-58f7-8d92-0a091bca76d9",

@@ -54,7 +54,7 @@ export function ProductCard({product,preferred,photoSizes=imageSizes.card}:{prod
   if(!v)return null;
   const title=name(product,lang);
   const inventoryPending=product.inventoryStatus==="pending";
-  const availability=inventoryPending?tr("Checking availability…","جاري التحقق من التوفر…"):product.inventoryStatus==="unavailable"?tr("Temporarily unavailable","غير متاح مؤقتًا"):tr("Sold out","نفد المخزون");
+  const availability=inventoryPending?tr("Checking availability…","جاري التحقق من التوفر…"):product.inventoryStatus==="unavailable"?tr("Availability check unavailable","تعذّر التحقق من التوفر"):tr("Sold out","نفد المخزون");
   const liked=saved.includes(product.slug);
   return <article className="product-card" data-unavailable={!v.inStock&&!inventoryPending}>
     <div className="product-visual">
@@ -129,7 +129,7 @@ export function ProductDetail({product,variantId}:{product:Product;variantId?:st
   },[product]);
   if(!v)return null;
   const title=name(product,lang);
-  const availability=tr("Sold out","نفد المخزون");
+  const availability=product.inventoryStatus==="pending"?tr("Checking availability…","جاري التحقق من التوفر…"):product.inventoryStatus==="unavailable"?tr("Availability check unavailable","تعذّر التحقق من التوفر"):tr("Sold out","نفد المخزون");
   function choose(value:Variant){
     setSelection(value.id);setActiveImage(undefined);
     const url=new URL(window.location.href);
@@ -169,7 +169,7 @@ export function ProductDetail({product,variantId}:{product:Product;variantId?:st
               <button type="button" className="icon detail-heart" aria-label={tr("Toggle wishlist","تغيير حالة المفضلة")} aria-pressed={saved.includes(product.slug)} onClick={()=>toggleSaved(product.slug)}><Heart size={20} fill={saved.includes(product.slug)?"currentColor":"none"}/></button>
             </div>
             <button type="button" className="action buy-now" aria-busy={busy} disabled={!commerce.purchasingEnabled||busy||!v.inStock} onClick={express}>{busy?tr("Please wait…","لحظة…"):tr("Buy now","اشتري الآن")}<ArrowUpRight size={17}/></button>
-            {!v.inStock&&<div className="unavailable-help"><p>{tr("This size is currently unavailable. Choose another available size or explore these alternatives.","الحجم ده غير متاح حاليًا. اختار حجم متوفر أو شوف البدائل المتاحة.")}</p><Link className="text-link" href={related.length?"#available-alternatives":"/shop?inStock=true"}>{tr("Shop available alternatives","شوف البدائل المتاحة")}</Link></div>}
+            {!v.inStock&&<div className="unavailable-help">{product.inventoryStatus==="unavailable"?<><p>{tr("We could not check availability right now. Please try again.","مش قادرين نتحقق من التوفر دلوقتي. جرّب مرة تانية.")}</p><button type="button" className="text-link" onClick={()=>router.refresh()}>{tr("Check again","تحقق مرة تانية")}</button></>:<><p>{tr("This size is currently unavailable. Choose another available size or explore these alternatives.","الحجم ده غير متاح حاليًا. اختار حجم متوفر أو شوف البدائل المتاحة.")}</p><Link className="text-link" href={related.length?"#available-alternatives":"/shop?inStock=true"}>{tr("Shop available alternatives","شوف البدائل المتاحة")}</Link></>}</div>}
             {commerce.purchasingEnabled&&<p className="purchase-note">{tr("Guest checkout · delivery calculated before you order","اطلب بدون حساب · تكلفة التوصيل بتظهر قبل التأكيد")}</p>}
           </div>
           <Accordion type="multiple" className="product-accordion">

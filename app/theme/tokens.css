@@ -24,8 +24,8 @@
   font-display: swap;
 }
 :root {
-  --mood-bottle-width: clamp(92px,24vw,112px);
-  --mood-bottle-height: clamp(132px,32vw,156px);
+  --mood-bottle-width: clamp(76px,20vw,92px);
+  --mood-bottle-height: clamp(108px,28vw,128px);
   --mood-bottle-layer: 44;
   --mood-modal-width: 900px;
   --mood-drop-width: 220px;

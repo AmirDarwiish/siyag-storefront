@@ -8,7 +8,7 @@ import {storefrontProduct,applyVariantImages,parseVariantImages,type VariantImag
 import type {Product,Content,Cart} from './store';
 import {unstable_cache} from 'next/cache';
 import {productInspirations,type ProductInspiration} from './product-inspiration';
-import {moodAnswersFromQuery,moodCatalogProducts} from './fragrance-journeys';
+import {moodAnswersFromQuery,moodCatalogProducts,closestMoodProducts} from './fragrance-journeys';
 
 const cachedCatalogPresentation=unstable_cache(async()=>{
  const response=await requestStore('/api/v1/store/content');
@@ -24,7 +24,15 @@ export async function loadVariantImages():Promise<VariantImages>{
 }
 /** Sort the full matching result before slicing, so stocked products never hide on later pages. */
 export async function catalogPage(query:URLSearchParams){
- return Response.json(publishedPage(query,moodCatalogProducts(await livePublishedProducts(),moodAnswersFromQuery(query))),{headers:{'Cache-Control':'no-store'}});
+ const products=await livePublishedProducts(),answers=moodAnswersFromQuery(query);
+ const exact=publishedPage(query,moodCatalogProducts(products,answers));
+ if(exact.totalCount||!Object.keys(answers).length)return Response.json(exact,{headers:{'Cache-Control':'no-store'}});
+ // Keep explicit catalogue filters, then relax only mood choices when no exact combination exists.
+ const poolQuery=new URLSearchParams(query);poolQuery.set('pageNumber','1');poolQuery.set('pageSize','100');
+ const pool=publishedPage(poolQuery,products).data;
+ const alternatives=closestMoodProducts(pool,answers).map(match=>match.product);
+ const page=publishedPage(query,alternatives);
+ return Response.json({...page,moodFallback:page.totalCount>0},{headers:{'Cache-Control':'no-store'}});
 }
 export async function catalogProduct(response:Response){
  if(!response.ok)return response;

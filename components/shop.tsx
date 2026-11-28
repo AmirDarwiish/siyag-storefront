@@ -18,7 +18,8 @@ import {audienceGroups} from "@/lib/home-catalog";
 import {scentMoods} from "@/lib/scent-moods";
 import {quizSteps} from '@/lib/fragrance-journeys';
 
-type CatalogResult = {page: Page<Product>; catalogEmpty: boolean};
+type MoodPage = Page<Product>&{moodFallback?:boolean};
+type CatalogResult = {page: MoodPage; catalogEmpty: boolean};
 const filters=["q","collection","audience","family","concentration","format","sizeMl","inStock","sort","pageNumber","mood","occasion","note","for"] as const;
 
 export function Shop(){
@@ -64,7 +65,7 @@ export function Shop(){
         const data=items.flatMap(result=>result.status==="fulfilled"?[result.value]:[]);
         return {data,totalCount:data.length,totalPages:1,pageNumber:1,pageSize:data.length};
       })
-      : api<Page<Product>>("store/products?"+data,options);
+      : api<MoodPage>("store/products?"+data,options);
     request.then(async page=>{
       const narrowed=filters.some(key=>key!=="sort"&&current.has(key));
       const catalogEmpty=!savedOnly&&page.totalCount===0&&(!narrowed||
@@ -123,6 +124,11 @@ export function Shop(){
       <div className={`shop-layout ${hasTools?"":"saved-layout"}`}>
         {hasTools&&<aside className="filters">{filterControls()}</aside>}
         <div className="shop-results" data-single={page?.data.length===1} aria-live="polite">
+          {page?.moodFallback&&<section className="mood-custom-request" aria-label={tr('A fragrance made for you','عطر مخصوص ليك')}>
+            <div><h3>{tr('Make it your own','عطر على ذوقك بالظبط')}</h3><p>{tr('Have a particular blend in mind? Tell us what you would love.','في بالك تركيبة معينة؟ ابعتلنا طلبك ونظبطه معاك.')}</p></div>
+            <Link className="action ink" href="/custom-fragrance">{tr('Request a custom fragrance','اطلب عطرك المخصوص')}</Link>
+          </section>}
+          {page?.moodFallback&&<h3 className="mood-alternatives-heading">{tr('Closest to your choices','أقرب عطور لاختياراتك')}</h3>}
           {!!page?.totalCount&&<p className="results-count">{page.totalCount} {tr(page.totalCount===1?"fragrance":"fragrances","عطر")}</p>}
           {showState?<CatalogNotice status={status} onRetry={()=>setRetry(value=>value+1)}/>:!page?
             <div className="product-grid" aria-busy="true">{[1,2,3].map(x=><div className="skeleton" key={x}/>)}</div>:

@@ -1,5 +1,13 @@
 # Numbered fragrance artwork
 
+## SIYAG 14 — Nishane Hacivat
+
+The owner replaced BLEU DE CHANEL L’EXCLUSIF with Nishane Hacivat at number 14. Product and variant IDs, sizes, prices and stock are retained. The unisex profile, bilingual notes, description, botanical photo, transparent inspiration bottle and share JPEG now match Hacivat. The share URL includes `?v=hacivat` to refresh cached previews.
+
+Primary reference: https://nishane.com/product/hacivat/ (bergamot, pineapple, grapefruit; jasmine, patchouli, cedarwood; Clearwood, oakmoss, dry Timberwood). Official bottle reference: https://nishane.com/wp-content/uploads/2022/09/a-50ml-19-HACIVAT.jpg. Owner reference: https://www.fragrantica.com/perfume/Nishane/Hacivat-44174.html.
+
+Image edit brief: retain the existing SIYAG 14 bottle, numeral and lighting; replace surrounding resin/sandalwood with pineapple, grapefruit, bergamot, jasmine, patchouli, cedar and oakmoss. The inspiration cutout preserves the official ivory Hacivat bottle and gold cap on true alpha.
+
 ## Final catalogue pass — 28 November 2026
 
 SIYAG 20 (`siyag-20-studio-v3.webp`) and 21 (`siyag-21-studio-v2.webp`) use the approved SIYAG 18 studio photograph as the numeral reference. The final image edits preserve each fragrance's own botanicals, bottle, gold liquid, label copy and lighting; only the number typography is adjusted to the reference's thin olive serif and approximately 9.3% frame height. Original images remain available.

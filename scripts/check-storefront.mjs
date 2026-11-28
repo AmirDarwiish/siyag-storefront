@@ -187,11 +187,11 @@ clock=112;fail=false;const recovered=loader();await Promise.resolve();finish();a
 console.log('Homepage groups and performance checks passed: customer order, working audience links, safe initial presentation, request deduplication, bounded freshness, failure and recovery.');
 
 const {homeSections,sectionProducts,giftSelections}=await source('lib/home-catalog.ts');
-assert.deepEqual(homeSections.map(s=>s.key),['bestsellers','fragrances']);
+assert.deepEqual(homeSections.map(s=>s.key),['fragrances','bestsellers']);
 assert.deepEqual(sectionProducts(publishedProducts,'bestsellers').map(p=>p.slug),['siyag-1','siyag-3','siyag-6','siyag-7']);
 assert.equal(publishedPage(new URLSearchParams('collection=bestsellers')).totalCount,4);
 for(const selection of giftSelections){assert.equal(selection.slugs.length,4);assert(selection.slugs.every(slug=>publishedProduct(slug).variants.some(v=>v.sizeMl===selection.sizeMl)));assert.equal(publishedPage(new URLSearchParams(selection.href.split('?')[1])).totalCount,21)}
-console.log('Homepage merchandising checks passed: best sellers then full collection, 30/50 ml gift selection links, four real fragrances per visual, and audience filters retained.');
+console.log('Homepage merchandising checks passed: full collection then best sellers, 30/50 ml gift selection links, four real fragrances per visual, and audience filters retained.');
 
 const journeys=await source('lib/fragrance-journeys.ts');
 const existingHero={slug:'saved-hero',imageUrl:'/brand/hero-v2.webp',actionUrl:'/shop'};
@@ -212,3 +212,16 @@ const onlyOneAvailable=catalogueForQuiz.map(p=>({...p,variants:p.variants.map(v=
 assert.deepEqual(journeys.recommendByMood(onlyOneAvailable,cozyAnswers).map(x=>x.product.slug),['siyag-3']);
 assert.deepEqual(journeys.recommendByMood(catalogueForQuiz,cozyAnswers),cozyMatches);
 console.log('Fragrance journey checks passed: existing banners preserved, no duplicate paths, phone normalization, deterministic note-based matches, audience and live availability.');
+
+const moodQuery=new URLSearchParams('mood=cozy&occasion=date&note=vanilla&for=women');
+const moodChoices=journeys.moodAnswersFromQuery(moodQuery);
+assert.deepEqual(moodChoices,cozyAnswers,'catalog URL preserves all four stepper answers');
+const filteredMood=journeys.moodCatalogProducts(catalogueForQuiz,moodChoices);
+assert(filteredMood.some(p=>p.slug==='siyag-3')&&filteredMood.every(p=>p.audience!=='men'));
+assert(filteredMood.every(p=>[...p.topNotes,...p.heartNotes,...p.baseNotes].join(' ').includes('Vanilla')));
+assert.equal(publishedPage(new URLSearchParams('pageSize=100'),filteredMood).totalCount,filteredMood.length,'mood matches use normal catalogue pagination');
+moodQuery.delete('note');
+assert(journeys.moodCatalogProducts(catalogueForQuiz,journeys.moodAnswersFromQuery(moodQuery)).length>=filteredMood.length,'removing a note chip broadens the same mood selection');
+assert.deepEqual(journeys.moodAnswersFromQuery(new URLSearchParams('mood=invalid&for=all')),{},'unknown URL choices do not become hidden filters');
+assert(journeys.moodCatalogProducts(catalogueForQuiz,{mood:'fresh',note:'citrus',audience:'any'}).some(p=>p.slug==='siyag-14'),'Hacivat participates in fresh citrus selections');
+console.log('Mood catalogue checks passed: shareable answers, real note filtering, audience, partial reset and pagination.');

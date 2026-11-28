@@ -3015,6 +3015,11 @@ html[data-header-hidden=true] {
 .footer-group {min-width:0;border-radius:var(--radius-control);background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0}
 .footer-group h3 {display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);width:100%;background:transparent;border:0;text-align:start;font-weight:600;color:var(--yellow);padding:0;font-size:var(--type-action);padding-block:var(--space-4) var(--space-5)}
 .footer-privacy {background:transparent;border:0;min-height:44px;color:var(--muted);font-size:var(--type-micro);text-decoration:underline;text-underline-offset:4px}
+.mood-custom-request {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-6);padding:var(--space-7);margin-bottom:var(--space-7);border:var(--border-fine);border-radius:var(--radius-card);background:var(--color-secondary)}
+.mood-custom-request h3 {font-size:var(--type-subtitle);margin:0 0 var(--space-4)}
+.mood-custom-request p {font-size:var(--type-body);color:var(--muted);line-height:1.6;margin:0;max-width:48ch}
+.mood-custom-request .action {max-width:100%;white-space:normal;text-align:center}
+.mood-alternatives-heading {font-size:var(--type-subtitle);margin:0 0 var(--space-4)}
 .mood-results-heading {font-size:var(--type-subtitle);line-height:var(--leading-heading);margin:0 0 var(--space-5)}
 .catalog-selection {margin-bottom:var(--space-6);border-bottom:var(--border-fine);padding-bottom:var(--space-4)}
 .catalog-selection summary {cursor:pointer;min-height:44px;align-content:center;font-size:var(--type-body);color:var(--muted)}

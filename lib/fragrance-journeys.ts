@@ -41,8 +41,11 @@ export function moodCatalogProducts(products:Product[],answers:QuizAnswers){
  });
 }
 export function recommendByMood(products:Product[],answers:QuizAnswers){
- if(!validQuizAnswers(answers))return [];
- const eligible=products.filter(p=>answers.audience==='any'||p.audience===answers.audience||p.audience==='unisex');
+ return validQuizAnswers(answers)?closestMoodProducts(products,answers,3):[];
+}
+/** Rank real alternatives while preserving audience and preferring live stock. */
+export function closestMoodProducts(products:Product[],answers:QuizAnswers,limit=6){
+ const eligible=products.filter(p=>!answers.audience||answers.audience==='any'||p.audience===answers.audience||p.audience==='unisex');
  const stocked=eligible.filter(p=>p.variants.some(v=>v.inStock));
  const pool=stocked.length?stocked:eligible;
  return pool.map(product=>{
@@ -50,11 +53,11 @@ export function recommendByMood(products:Product[],answers:QuizAnswers){
   const notes=[...product.topNotes,...product.heartNotes,...product.baseNotes].map(n=>n.split('|')[0]).join(' ').toLowerCase();
   const reasons:('note'|'mood'|'occasion')[]=[];
   let score=0;
-  if(notePatterns[answers.note!]?.test(notes)){score+=6;reasons.push('note')}
-  if(profile[answers.mood!]?.includes(number)){score+=4;reasons.push('mood')}
-  if(profile[answers.occasion!]?.includes(number)){score+=3;reasons.push('occasion')}
+  if(answers.note&&notePatterns[answers.note]?.test(notes)){score+=6;reasons.push('note')}
+  if(answers.mood&&profile[answers.mood]?.includes(number)){score+=4;reasons.push('mood')}
+  if(answers.occasion&&profile[answers.occasion]?.includes(number)){score+=3;reasons.push('occasion')}
   return {product,score,reasons};
- }).sort((a,b)=>b.score-a.score||Number(a.product.slug.slice(6))-Number(b.product.slug.slice(6))).slice(0,3);
+ }).sort((a,b)=>b.score-a.score||Number(a.product.slug.slice(6))-Number(b.product.slug.slice(6))).slice(0,limit);
 }
 export function normalizeJourneyPhone(value:string){return value.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[\s()-]/g,'')}
 export const customRequestStatuses={new:'جديد',contacted:'تم التواصل',completed:'مكتمل',cancelled:'ملغى'} as const;

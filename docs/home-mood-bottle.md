@@ -11,3 +11,5 @@ Dragging moves the bottle without opening the finder. Releasing it over the bott
 The bottle artwork was edited from the approved SIYAG 7 50 ml photograph using the built-in image tool: preserve the exact physical bottle, isolate to alpha, and replace only the numeral with a thin olive infinity symbol. The served asset is `public/brand/mood-bottle-infinity.webp`.
 
 A clearly visible 56–60 px fixed WhatsApp chat icon is present on public storefront pages, linking directly to https://wa.me/201027499616. It sits on the right and moves above the product purchase dock when present. Admin pages use their existing separate frame.
+
+When a mood combination has no exact catalogue match, the server returns up to six real closest alternatives, preserving the audience and explicit catalogue filters and preferring live stock. The response marks these as alternatives so the storefront shows a custom fragrance invitation above them, linking to the existing `/custom-fragrance` form. Exact matches retain their normal presentation.

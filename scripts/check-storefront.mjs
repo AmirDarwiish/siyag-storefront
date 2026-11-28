@@ -225,3 +225,13 @@ assert(journeys.moodCatalogProducts(catalogueForQuiz,journeys.moodAnswersFromQue
 assert.deepEqual(journeys.moodAnswersFromQuery(new URLSearchParams('mood=invalid&for=all')),{},'unknown URL choices do not become hidden filters');
 assert(journeys.moodCatalogProducts(catalogueForQuiz,{mood:'fresh',note:'citrus',audience:'any'}).some(p=>p.slug==='siyag-14'),'Hacivat participates in fresh citrus selections');
 console.log('Mood catalogue checks passed: shareable answers, real note filtering, audience, partial reset and pagination.');
+
+const impossibleMood={mood:'fresh',occasion:'work',note:'leather',audience:'women'};
+assert.equal(journeys.moodCatalogProducts(catalogueForQuiz,impossibleMood).length,0);
+const alternatives=journeys.closestMoodProducts(catalogueForQuiz,impossibleMood);
+assert(alternatives.length>0&&alternatives.length<=6,'empty combinations still have real alternatives');
+assert(alternatives.every(x=>x.product.audience!=='men'),'alternatives preserve the selected audience');
+assert.deepEqual(journeys.closestMoodProducts(onlyOneAvailable,cozyAnswers).map(x=>x.product.slug),['siyag-3'],'fallback prefers stock');
+assert(journeys.closestMoodProducts(catalogueForQuiz,{note:'leather'}).length>0,'partial mood choices retain alternatives');
+assert.deepEqual(journeys.closestMoodProducts([],impossibleMood),[],'an empty catalogue never invents products');
+console.log('Mood alternatives checks passed: no exact match, audience, live stock, partial answers and empty catalogue.');

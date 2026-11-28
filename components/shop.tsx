@@ -77,7 +77,8 @@ export function Shop(){
   const collection=collections.find(c=>c.slug===query.get("collection"));
   const term=query.get("q")?.trim();
   const mood=scentMoods.find(item=>item.family===query.get("family"));
-  const moodNavigation=!savedOnly&&!term;
+  const moodSelection=quizSteps.some(step=>step.options.some(option=>option.id===query.get(step.key==='audience'?'for':step.key)));
+  const moodNavigation=!savedOnly&&!term&&!moodSelection;
   const title=query.get("sort")==="newest"?tr("New arrivals","وصل حديثًا"):savedOnly?tr("Your favourites","عطورك المفضّلة"):collection?name(collection,lang):term?tr("Search results","نتائج البحث"):tr("The fragrance collection","مجموعة SIYAG");
   const activeFilters=filters.filter(key=>!["sort","pageNumber"].includes(key)&&!(key==="family"&&mood&&moodNavigation)&&query.has(key)).map(key=>{
     const value=query.get(key)!;
@@ -109,14 +110,19 @@ export function Shop(){
   return <main className="shop-page">
     {savedOnly||term?<div className="shop-intro"><div className="container"><div className="crumb"><Link href="/">{tr("Home","الرئيسية")}</Link><span>/</span>{tr("The collection","التشكيلة")}</div><span className="eyebrow">SIYAG PARFUMS</span><h1>{title}</h1><p>{term?tr(`Search for “${term}”`,`البحث عن «${term}»`):savedOnly?tr("A place for the fragrances you’d like to revisit.","مساحة للعطور التي تودّ العودة إليها."):tr("Explore by scent family, concentration and size.","تصفّح العطور بحسب العائلة العطرية والتركيز والحجم.")}</p></div></div>:<h1 className="sr-only">{title}</h1>}
     <div className="container shop-content">
- {!savedOnly&&!term&&<>{banner?.imageUrl&&<section className="catalog-banner" aria-label={tr("SIYAG highlights","مختارات SIYAG")}>{bannerHref(banner.actionUrl)?<Link href={bannerHref(banner.actionUrl)!} aria-label={(ar?banner.titleAr:banner.titleEn)||tr("Explore SIYAG","اكتشف SIYAG")}><StoreImage src={imageUrl(banner.imageUrl)} alt={(ar?banner.titleAr:banner.titleEn)||"SIYAG"} width={1600} height={540} sizes="(max-width:767px) 100vw,90vw" fetchPriority="high"/></Link>:<StoreImage src={imageUrl(banner.imageUrl)} alt={(ar?banner.titleAr:banner.titleEn)||"SIYAG"} width={1600} height={540} sizes="(max-width:767px) 100vw,90vw" fetchPriority="high"/>}</section>}<nav className="catalog-links" ref={moodLinks} aria-label={tr("Shop by feeling","تسوّق حسب الإحساس")}><Link href="/shop" aria-current={!filters.some(key=>key!=="sort"&&key!=="pageNumber"&&query.has(key))?"page":undefined}>{tr("All fragrances","كل العطور")}</Link>{scentMoods.map(item=><Link key={item.family} aria-current={query.get("family")===item.family?"page":undefined} href={"/shop?family="+item.family}>{name(item,lang)}</Link>)}</nav></>}
+ {!savedOnly&&!term&&!moodSelection&&<>{banner?.imageUrl&&<section className="catalog-banner" aria-label={tr("SIYAG highlights","مختارات SIYAG")}>{bannerHref(banner.actionUrl)?<Link href={bannerHref(banner.actionUrl)!} aria-label={(ar?banner.titleAr:banner.titleEn)||tr("Explore SIYAG","اكتشف SIYAG")}><StoreImage src={imageUrl(banner.imageUrl)} alt={(ar?banner.titleAr:banner.titleEn)||"SIYAG"} width={1600} height={540} sizes="(max-width:767px) 100vw,90vw" fetchPriority="high"/></Link>:<StoreImage src={imageUrl(banner.imageUrl)} alt={(ar?banner.titleAr:banner.titleEn)||"SIYAG"} width={1600} height={540} sizes="(max-width:767px) 100vw,90vw" fetchPriority="high"/>}</section>}<nav className="catalog-links" ref={moodLinks} aria-label={tr("Shop by feeling","تسوّق حسب الإحساس")}><Link href="/shop" aria-current={!filters.some(key=>key!=="sort"&&key!=="pageNumber"&&query.has(key))?"page":undefined}>{tr("All fragrances","كل العطور")}</Link>{scentMoods.map(item=><Link key={item.family} aria-current={query.get("family")===item.family?"page":undefined} href={"/shop?family="+item.family}>{name(item,lang)}</Link>)}</nav></>}
+        {moodSelection&&<h2 className="mood-results-heading">{tr("Chosen for you","عطور على ذوقك")}</h2>}
         {hasTools&&<div className="shop-tools">
         <div><button type="button" className="filter-toggle" onClick={()=>setMobileFilters(!mobileFilters)} aria-expanded={mobileFilters}><SlidersHorizontal size={17}/>{tr("Filters","التصفية")}</button><select className="sort-control" aria-label={tr("Sort","الترتيب")} value={query.get("sort")??""} onChange={e=>change("sort",e.target.value)}><option value="">{tr("Number, low to high","الرقم تصاعديًا")}</option>{commerce.showPrices&&<><option value="price-asc">{tr("Price, low to high","السعر من الأقل")}</option><option value="price-desc">{tr("Price, high to low","السعر من الأعلى")}</option></>}</select></div>
       </div>}
-      {!savedOnly&&activeFilters.length>0&&<nav className="active-filters" aria-label={tr("Active filters","التصفية الحالية")}>{activeFilters.map(({key,label})=><button type="button" key={key} aria-label={tr(`Remove filter: ${label}`,`إزالة التصفية: ${label}`)} onClick={()=>change(key,"")}><span>{label}</span><span aria-hidden="true">×</span></button>)}<Link href="/shop">{tr("Clear all","مسح الكل")}</Link></nav>}
+      {!savedOnly&&activeFilters.length>0&&<details className="catalog-selection" key={moodSelection?'mood':'catalog'} open={moodSelection?undefined:true}>
+        <summary>{tr('Your choices','اختياراتك')} <span>({activeFilters.length})</span></summary>
+        <nav className="active-filters" aria-label={tr("Active filters","التصفية الحالية")}>{activeFilters.map(({key,label})=><button type="button" key={key} aria-label={tr(`Remove filter: ${label}`,`إزالة التصفية: ${label}`)} onClick={()=>change(key,"")}><span>{label}</span><span aria-hidden="true">×</span></button>)}<Link href="/shop">{tr("Clear all","مسح الكل")}</Link></nav>
+      </details>}
+
       <div className={`shop-layout ${hasTools?"":"saved-layout"}`}>
         {hasTools&&<aside className="filters">{filterControls()}</aside>}
-        <div className="shop-results" aria-live="polite">
+        <div className="shop-results" data-single={page?.data.length===1} aria-live="polite">
           {!!page?.totalCount&&<p className="results-count">{page.totalCount} {tr(page.totalCount===1?"fragrance":"fragrances","عطر")}</p>}
           {showState?<CatalogNotice status={status} onRetry={()=>setRetry(value=>value+1)}/>:!page?
             <div className="product-grid" aria-busy="true">{[1,2,3].map(x=><div className="skeleton" key={x}/>)}</div>:

@@ -561,3 +561,7 @@
 .office-banner-preview {width:min(100%,640px);aspect-ratio:16/9;object-fit:cover;border-radius:var(--office-small-radius);margin-block:var(--office-space-3)}
 @media(max-width:700px){.office-banner-item {grid-template-columns:minmax(0,1fr)} .office-banner-item>img {width:100%}}
 .office-form>fieldset {display:grid;gap:var(--office-space-5);border:0;padding:0;min-width:0}
+
+.office-push-settings {padding:var(--office-space-4);border-bottom:1px solid var(--office-border)}
+.office-push-settings>strong {display:flex;align-items:center;gap:var(--office-space-2)}
+.office-push-settings p {font-size:var(--office-caption);line-height:1.7;margin-block:var(--office-space-2)}

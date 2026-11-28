@@ -58,18 +58,23 @@ export function ScentFinder({initialProducts,embedded=false,onComplete}:{initial
   api<Page<Product>>('store/products?pageSize=100',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(homeCatalogPolicy.clientTimeoutMs)])}).then(page=>{setProducts(page.data);setFailed(page.data.some(p=>p.inventoryStatus==='unavailable'))}).catch(()=>{if(!controller.signal.aborted){setFailed(true);setProducts(current=>current.map(p=>({...p,inventoryStatus:'unavailable',variants:p.variants.map(v=>({...v,inStock:false}))})))}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});
   return()=>controller.abort();
  },[]);
- useEffect(()=>{focus.current?.focus()},[step,complete]);
+ useEffect(()=>{focus.current?.focus({preventScroll:true})},[step,complete]);
  const current=quizSteps[step],matches=complete?recommendByMood(products,answers):[];
  function restart(){setComplete(false);setAnswers({});setStep(0)}
- const selected=current.options.some(option=>option.id===answers[current.key]);
+ function choose(optionId:string){
+  const next={...answers,[current.key]:optionId};
+  setAnswers(next);
+  if(step<quizSteps.length-1)setStep(value=>value+1);
+  else if(validQuizAnswers(next)){if(onComplete)onComplete(next);else setComplete(true)}
+ }
  const Container=embedded?'div':'main';
  return <Container className={embedded?'scent-finder-embedded':'container section journey-page'}>
-  {embedded?<header className="mood-finder-heading"><span className="eyebrow">SIYAG</span><h2>{tr('Your mood. Your fragrance.','عطرك على مودك.')}</h2><p>{tr('Four simple choices. Discover a few fragrances that feel like you.','أربع اختيارات بسيطة، ونرشّح لك عطور قريبة من ذوقك.')}</p></header>:<JourneyHeading title={tr('Your mood. Your fragrance.','عطرك على مودك.')} copy={tr('Four simple choices. Discover a few fragrances that feel like you.','أربع اختيارات بسيطة، ونرشّح لك عطور قريبة من ذوقك.')} />}
+  {embedded?<header className="mood-finder-heading"><h2>{tr('Find your scent','عطرك على مودك')}</h2></header>:<JourneyHeading title={tr('Your mood. Your fragrance.','عطرك على مودك.')} copy={tr('Four choices to find your fragrance.','أربع اختيارات ونوصلك لعطرك.')} />}
   {!complete?<section className="journey-quiz journey-panel" aria-labelledby="quiz-question">
-   <ol className="journey-progress" aria-label={tr('Your progress','خطواتك')}>{quizSteps.map((item,index)=><li key={item.key} aria-current={index===step?'step':undefined} data-complete={index<step}><span>{index+1}</span>{tr(item.en,item.ar)}</li>)}</ol>
-   <h2 id="quiz-question" ref={focus} tabIndex={-1}>{tr(current.en,current.ar)}</h2><p className="muted">{tr(current.hintEn,current.hintAr)}</p>
-   <div className="journey-options" role="group" aria-label={tr(current.en,current.ar)}>{current.options.map(option=>{const Icon=icons[option.icon]??Sparkles;return <button type="button" key={option.id} className="journey-option" aria-pressed={answers[current.key]===option.id} onClick={()=>setAnswers(old=>({...old,[current.key]:option.id}))}><Icon aria-hidden="true"/><span>{tr(option.en,option.ar)}</span>{answers[current.key]===option.id&&<Check className="journey-option-check" aria-hidden="true"/>}</button>})}</div>
-   <div className="journey-navigation"><button type="button" className="text-link" disabled={step===0} onClick={()=>setStep(value=>value-1)}>{tr('Back','رجوع')}</button><button className="action ink" type="button" disabled={!selected} onClick={()=>{if(step===quizSteps.length-1){if(validQuizAnswers(answers)){if(onComplete)onComplete(answers);else setComplete(true)}}else setStep(value=>value+1)}}>{step===quizSteps.length-1?(onComplete?tr('Show fragrances','عرض العطور'):tr('Show my matches','ورّيني الترشيحات')):tr('Continue','كمّل')}</button></div>
+   <ol className="journey-progress" aria-label={tr('Your progress','خطواتك')}>{quizSteps.map((item,index)=><li key={item.key} aria-label={embedded?tr(item.en,item.ar):undefined} aria-current={index===step?'step':undefined} data-complete={index<step}><span>{index+1}</span>{!embedded&&tr(item.en,item.ar)}</li>)}</ol>
+   <h2 id="quiz-question" ref={focus} tabIndex={-1}>{tr(current.en,current.ar)}</h2>{!embedded&&<p className="muted">{tr(current.hintEn,current.hintAr)}</p>}
+   <div className="journey-options" role="group" aria-label={tr(current.en,current.ar)}>{current.options.map(option=>{const Icon=icons[option.icon]??Sparkles;return <button type="button" key={option.id} className="journey-option" aria-pressed={answers[current.key]===option.id} onClick={()=>choose(option.id)}><Icon aria-hidden="true"/><span>{tr(option.en,option.ar)}</span>{answers[current.key]===option.id&&<Check className="journey-option-check" aria-hidden="true"/>}</button>})}</div>
+   <div className="journey-navigation"><button type="button" className="text-link" disabled={step===0} onClick={()=>setStep(value=>value-1)}>{tr('Back','رجوع')}</button></div>
   </section>:<section className="journey-results" aria-labelledby="quiz-results"><div className="section-head"><div><span className="eyebrow">{tr('CHOSEN FOR YOUR MOOD','اختيارات على مودك')}</span><h2 id="quiz-results" ref={focus} tabIndex={-1}>{tr('Meet your matches.','دي ترشيحاتنا ليك.')}</h2></div><button type="button" className="text-link" onClick={restart}><RotateCcw aria-hidden="true"/>{tr('Start again','نبدأ من جديد')}</button></div>
    {(loading||failed)&&<p role="status" className="muted">{loading?tr('Checking current availability…','بنراجع التوفر الحالي…'):tr('You can explore your matches. Availability could not be updated right now.','تقدر تتصفح الترشيحات، لكن تعذّر تحديث التوفر حاليًا.')}</p>}
    {!loading&&!failed&&matches.length>0&&!matches.some(match=>match.product.variants.some(v=>v.inStock))&&<p className="muted">{tr('These matches are currently sold out. You can explore their profiles or tell us what you would like.','الترشيحات دي غير متاحة حاليًا. تقدر تتصفح تفاصيلها أو تطلب مننا عطر يناسبك.')}</p>}

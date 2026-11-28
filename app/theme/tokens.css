@@ -27,7 +27,7 @@
   --mood-bottle-width: clamp(64px,17vw,78px);
   --mood-bottle-height: clamp(92px,24vw,110px);
   --whatsapp-color: #168b4e;
-  --whatsapp-size: clamp(46px,11vw,50px);
+  --whatsapp-size: clamp(56px,14vw,60px);
   --whatsapp-offset: 20px;
   --whatsapp-dock-clearance: 88px;
   --mood-bottle-layer: 44;

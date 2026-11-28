@@ -55,7 +55,7 @@ export function MoodBottle({products}:{products:Product[]}){
  return createPortal(<>
   <div dir="ltr" className="mood-bottle" ref={root} data-dragging={dragging} style={{transform:`translate3d(${position.x}px,${position.y}px,0)`}}>
    <button type="button" className="mood-bottle-launch" aria-haspopup="dialog" aria-label={tr('Find a fragrance for your mood. Drag to move.','اكتشف عطرك على مودك. اسحب لتحريك الزجاجة.')} onKeyDown={event=>{if(event.key==='Escape')dismiss()}} onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return}setOpen(true)}}>
-    <BottleModel active={!open&&!dragging}/><span dir={lang==='ar'?'rtl':'ltr'} className="mood-bottle-caption">{tr('Your mood. Your scent.','عطرك على مودك')}</span>
+    <BottleModel active={!open&&!dragging}/>
    </button>
   </div>
   {dragging&&<div className="mood-bottle-drop" data-active={overDrop} aria-hidden="true"><Trash2/><span>{tr('Drop to hide','سيبها هنا للإخفاء')}</span></div>}

@@ -3122,7 +3122,6 @@ body select:disabled {opacity:.55;cursor:not-allowed}
 .mood-bottle-scene {position:relative;display:block;width:100%;height:var(--mood-bottle-height);pointer-events:none;filter:drop-shadow(0 9px 8px color-mix(in srgb,var(--ink) 22%,transparent))}
 .mood-bottle-fallback {position:absolute;inset:4% 0 0;display:block;width:100%;height:96%;object-fit:contain;transform-origin:50% 72%;animation:mood-bottle-sway 7s ease-in-out infinite;pointer-events:none}
 .mood-bottle-scene[data-playing=false] .mood-bottle-fallback {animation-play-state:paused}
-.mood-bottle-caption {display:block;margin-top:var(--space-1);padding:var(--space-2) var(--space-3);border:var(--border-fine);border-radius:var(--radius-pill);background:var(--white);box-shadow:var(--glass-shadow);font-size:var(--type-label);font-weight:600;max-width:100%;white-space:normal;text-align:center;line-height:1.5}
 .mood-bottle-drop {position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(var(--mood-drop-width),80vw);min-height:72px;display:flex;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-4);border:1px dashed var(--muted);border-radius:var(--radius-pill);background:var(--white);box-shadow:var(--glass-shadow);color:var(--muted);font-size:var(--type-label);z-index:var(--mood-bottle-layer);pointer-events:none}
 .mood-bottle-drop[data-active=true] {border-color:var(--color-danger);background:var(--color-secondary);color:var(--color-danger);transform:translateX(-50%) scale(1.06)}
 .mood-bottle-drop svg {width:20px;height:20px;flex-shrink:0}
@@ -3139,6 +3138,11 @@ body select:disabled {opacity:.55;cursor:not-allowed}
 .mood-finder-modal .journey-results h2 {font-size:var(--type-subtitle)}
 .mood-finder-modal .product-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 
+.whatsapp-chat {position:fixed;right:var(--whatsapp-offset);left:auto;bottom:calc(var(--whatsapp-offset) + env(safe-area-inset-bottom));display:grid;place-items:center;width:var(--whatsapp-size);height:var(--whatsapp-size);border:2px solid var(--white);border-radius:var(--radius-pill);background:var(--whatsapp-color);color:var(--white);box-shadow:var(--glass-shadow);z-index:var(--mood-bottle-layer)}
+.whatsapp-chat svg {display:block;width:28px;height:28px}
+.whatsapp-chat:hover {filter:brightness(.94)}
+.whatsapp-chat:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
+body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
 @media (hover:hover) {
   .product-visual:hover .product-hover {
   opacity:1}.home-edit:hover img,.home-family:hover img {transform:scale(var(--home-photo-hover-scale))}.home-care a:hover {background:var(--stone)}.home-cover .action:hover {background:var(--yellow);border-color:var(--yellow)}

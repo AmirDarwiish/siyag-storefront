@@ -3115,6 +3115,35 @@ body select:disabled {opacity:.55;cursor:not-allowed}
 .note-chip[data-tone="floral"], .note-chip[data-tone="fruit"] {--note-surface:var(--tone-floral);--note-ink:var(--audience-women)}
 .note-chip[data-tone="wood"], .note-chip[data-tone="spice"] {--note-surface:var(--profile-note-base);--note-ink:var(--note-wood)}
 .note-chip[data-tone="musk"] {--note-surface:var(--stone);--note-ink:var(--audience-men)}
+/* Homepage fragrance guide: a small draggable bottle and the existing scent finder. */
+.mood-bottle {position:fixed;top:0;left:0;width:var(--mood-bottle-width);z-index:var(--mood-bottle-layer);user-select:none;will-change:transform;isolation:isolate}
+.mood-bottle-launch {display:grid;justify-items:center;width:100%;padding:0;border:0;background:transparent;color:var(--ink);touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.mood-bottle[data-dragging=true] .mood-bottle-launch {cursor:grabbing}
+.mood-bottle-scene {position:relative;display:block;width:100%;height:var(--mood-bottle-height);pointer-events:none;filter:drop-shadow(0 9px 8px color-mix(in srgb,var(--ink) 22%,transparent))}
+.mood-bottle-scene canvas {position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity var(--motion-ui)}
+.mood-bottle-scene[data-ready=true] canvas {opacity:1}
+.mood-bottle-fallback {position:absolute;inset:4% 0 0;display:block;width:100%;height:96%;object-fit:contain;transform-origin:50% 72%;animation:mood-bottle-sway 7s ease-in-out infinite;pointer-events:none}
+.mood-bottle-scene[data-ready=true] .mood-bottle-fallback {visibility:hidden}
+.mood-bottle-scene[data-playing=false] .mood-bottle-fallback {animation-play-state:paused}
+.mood-bottle-caption {display:block;margin-top:var(--space-1);padding:var(--space-2) var(--space-3);border:var(--border-fine);border-radius:var(--radius-pill);background:var(--white);box-shadow:var(--glass-shadow);font-size:var(--type-label);font-weight:600;white-space:nowrap;line-height:1.5}
+.mood-bottle-dismiss {position:absolute;top:0;inset-inline-end:0;display:grid;place-items:center;width:28px;height:28px;padding:0;border:var(--border-fine);border-radius:var(--radius-pill);background:var(--white);color:var(--muted);z-index:2}
+.mood-bottle-dismiss svg {width:14px;height:14px}
+.mood-bottle-drop {position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(var(--mood-drop-width),80vw);min-height:72px;display:flex;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-4);border:1px dashed var(--muted);border-radius:var(--radius-pill);background:var(--white);box-shadow:var(--glass-shadow);color:var(--muted);font-size:var(--type-label);z-index:var(--mood-bottle-layer);pointer-events:none}
+.mood-bottle-drop[data-active=true] {border-color:var(--color-danger);background:var(--color-secondary);color:var(--color-danger);transform:translateX(-50%) scale(1.06)}
+.mood-bottle-drop svg {width:20px;height:20px;flex-shrink:0}
+.store-modal.mood-finder-modal[data-slot=dialog-content] {width:min(var(--mood-modal-width),calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 36px);padding:clamp(20px,4vw,40px);overscroll-behavior:contain;scrollbar-gutter:stable}
+.scent-finder-embedded {min-width:0}
+.mood-finder-heading {padding-inline-end:var(--space-8);margin-bottom:var(--space-7)}
+.mood-finder-heading h2 {font-size:var(--type-section);margin:var(--space-3) 0}
+.mood-finder-heading p {color:var(--muted);font-size:var(--type-label);line-height:1.7;margin:0}
+.mood-finder-modal .journey-panel {box-shadow:none;padding:clamp(16px,3vw,28px)}
+.mood-finder-modal .journey-quiz h2 {font-size:var(--type-subtitle);margin:0}
+.mood-finder-modal .journey-options {gap:var(--space-3);margin-block:var(--space-5)}
+.mood-finder-modal .journey-option {min-height:96px;padding:var(--space-4);font-size:var(--type-label)}
+.mood-finder-modal .journey-progress {gap:var(--space-2);margin-bottom:var(--space-6)}
+.mood-finder-modal .journey-results h2 {font-size:var(--type-subtitle)}
+.mood-finder-modal .product-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+
 @media (hover:hover) {
   .product-visual:hover .product-hover {
   opacity:1}.home-edit:hover img,.home-family:hover img {transform:scale(var(--home-photo-hover-scale))}.home-care a:hover {background:var(--stone)}.home-cover .action:hover {background:var(--yellow);border-color:var(--yellow)}
@@ -3953,3 +3982,6 @@ to {
 }
 
 @media (min-width:768px){.home-cover {color:var(--white)}}
+
+@keyframes mood-bottle-sway {0%,100% {transform:perspective(600px) rotateY(-12deg) rotateZ(-2deg) translateY(0)}50% {transform:perspective(600px) rotateY(12deg) rotateZ(2deg) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce) {.mood-bottle-fallback {animation:none}}

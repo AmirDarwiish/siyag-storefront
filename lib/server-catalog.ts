@@ -8,6 +8,7 @@ import {storefrontProduct,applyVariantImages,parseVariantImages,type VariantImag
 import type {Product,Content,Cart} from './store';
 import {unstable_cache} from 'next/cache';
 import {productInspirations,type ProductInspiration} from './product-inspiration';
+import {moodAnswersFromQuery,moodCatalogProducts} from './fragrance-journeys';
 
 const cachedCatalogPresentation=unstable_cache(async()=>{
  const response=await requestStore('/api/v1/store/content');
@@ -23,7 +24,7 @@ export async function loadVariantImages():Promise<VariantImages>{
 }
 /** Sort the full matching result before slicing, so stocked products never hide on later pages. */
 export async function catalogPage(query:URLSearchParams){
- return Response.json(publishedPage(query,await livePublishedProducts()),{headers:{'Cache-Control':'no-store'}});
+ return Response.json(publishedPage(query,moodCatalogProducts(await livePublishedProducts(),moodAnswersFromQuery(query))),{headers:{'Cache-Control':'no-store'}});
 }
 export async function catalogProduct(response:Response){
  if(!response.ok)return response;

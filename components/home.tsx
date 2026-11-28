@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {StoreImage} from "./store-image";
 import {imageSizes} from "@/lib/image-sizes";
 import {useEffect, useMemo, useRef, useState} from "react";
@@ -13,6 +14,7 @@ import {StoreReviewsLink} from "./reviews";
 import {HomeBanners} from "./home-banners";
 import {homeSections,sectionProducts,giftSelections,homeCatalogPolicy} from "@/lib/home-catalog";
 import {ShopByCategory} from "./shop-by-category";
+const MoodBottle=dynamic(()=>import('./mood-bottle').then(module=>module.MoodBottle),{ssr:false});
 
 type FeatureProps={tone:"discovery"|"house"; eyebrow:string; title:string; copy:string; image:string; href:string; action:string};
 function EditorialFeature({tone,eyebrow,title,copy,image,href,action}:FeatureProps) {
@@ -90,5 +92,6 @@ export function Home({initialProducts}:{initialProducts:Product[]}) {
       <Link href="/contact"><span className="home-care-icon"><Search aria-hidden="true"/></span><span><strong>{tr("A little help choosing","اختيارك يهمّنا")}</strong><small>{tr("Talk to the house","تواصل مع دار SIYAG")}</small></span></Link>
     </nav>
     </section>
+    <MoodBottle products={products}/>
   </main>;
 }

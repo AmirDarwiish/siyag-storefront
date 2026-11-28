@@ -16,9 +16,10 @@ import {discoveryProduct} from "@/lib/catalog-experience";
 import {bannerHref} from "@/lib/banners";
 import {audienceGroups} from "@/lib/home-catalog";
 import {scentMoods} from "@/lib/scent-moods";
+import {quizSteps} from '@/lib/fragrance-journeys';
 
 type CatalogResult = {page: Page<Product>; catalogEmpty: boolean};
-const filters=["q","collection","audience","family","concentration","format","sizeMl","inStock","sort","pageNumber"] as const;
+const filters=["q","collection","audience","family","concentration","format","sizeMl","inStock","sort","pageNumber","mood","occasion","note","for"] as const;
 
 export function Shop(){
   const {tr,ar,lang,saved}=useStore();
@@ -81,7 +82,9 @@ export function Shop(){
   const activeFilters=filters.filter(key=>!["sort","pageNumber"].includes(key)&&!(key==="family"&&mood&&moodNavigation)&&query.has(key)).map(key=>{
     const value=query.get(key)!;
     const label=key==="collection"?name(collections.find(c=>c.slug===value)??{nameEn:value,nameAr:value},lang):key==="audience"?name(audienceGroups.find(g=>g.audience===value)??{nameEn:value,nameAr:value},lang):key==="family"?(mood?name(mood,lang):(families[value]?.[ar?1:0]??value)):key==="concentration"?(concentrations[value]?.[ar?1:0]??value):key==="format"?(formats[value as keyof typeof formats]?.[ar?1:0]??value):key==="sizeMl"?`${value} ${tr("ml","مل")}`:key==="inStock"?tr("In stock","متوفر"):value;
-    return {key,label};
+    const step=quizSteps.find(step=>(step.key==='audience'?'for':step.key)===key);
+    const option=step?.options.find(option=>option.id===value);
+    return {key,label:option?tr(option.en,option.ar):label};
   });
   const hasTools=!savedOnly&&catalogAvailable&&!error;
   const status=error?"error":result?.catalogEmpty?"launch":savedOnly?"wishlist":"filtered";

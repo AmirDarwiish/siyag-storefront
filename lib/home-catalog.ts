@@ -11,8 +11,8 @@ export function pendingCatalog(products:Product[]):Product[]{return products.map
 
 /** Homepage merchandising is independent of gender; audience remains a catalogue filter. */
 export const homeSections=[
- {key:'bestsellers',collection:'bestsellers',nameEn:'Best sellers',nameAr:'الأكثر مبيعًا',href:'/shop?collection=bestsellers'},
  {key:'fragrances',collection:'signature',nameEn:'The SIYAG collection',nameAr:'عطور SIYAG',href:'/shop'},
+ {key:'bestsellers',collection:'bestsellers',nameEn:'Best sellers',nameAr:'الأكثر مبيعًا',href:'/shop?collection=bestsellers'},
 ] as const;
 export function sectionProducts(products:Product[],collection:string){return products.filter(p=>p.collections.includes(collection)).sort((a,b)=>Number(a.slug.slice(6))-Number(b.slug.slice(6))).slice(0,homeCatalogPolicy.railLimit)}
 export const giftSelections=[

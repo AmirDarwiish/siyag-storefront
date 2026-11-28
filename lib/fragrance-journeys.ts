@@ -19,11 +19,27 @@ export const quizSteps:{key:keyof QuizAnswers;en:string;ar:string;hintEn:string;
  {key:'audience',en:'Who is it for?',ar:'العطر لمين؟',hintEn:'Unisex fragrances are included in every suitable selection.',hintAr:'العطور المناسبة للجميع بتدخل ضمن الترشيحات.',options:[{id:'men',en:'For men',ar:'للرجال',icon:'user'},{id:'women',en:'For women',ar:'للنساء',icon:'user'},{id:'any',en:'Any style',ar:'أي طابع',icon:'users'}]},
 ];
 const profile={
- fresh:[21,4,6,10,15,18,19,20],cozy:[1,2,3,5,7,11,17],confident:[6,7,9,10,12,14,16,20],soft:[3,5,8,11,13],
- everyday:[21,4,13,15,18,19],work:[4,6,7,10,12,14,15,19,20],date:[1,3,21,5,8,9,11,13,17],evening:[1,5,6,7,9,12,14,16,17,20],
+ fresh:[21,4,6,10,14,15,18,19,20],cozy:[1,2,3,5,7,11,17],confident:[6,7,9,10,12,14,16,20],soft:[3,5,8,11,13],
+ everyday:[21,4,13,14,15,18,19],work:[4,6,7,10,12,14,15,19,20],date:[1,3,21,5,8,9,11,13,17],evening:[1,5,6,7,9,12,14,16,17,20],
 } as Record<string,number[]>;
 const notePatterns:Record<string,RegExp>={citrus:/bergamot|lemon|mandarin|orange/,vanilla:/vanilla/,woody:/wood|cedar|vetiver|patchouli|teak|sandal|cashmere/,floral:/rose|flower|jasmine|lavender|blossom|geranium/,amber:/amber|benzoin|labdanum|frankincense|myrrh/,leather:/leather|suede|cade/};
 export function validQuizAnswers(answers:QuizAnswers){return quizSteps.every(step=>step.options.some(option=>option.id===answers[step.key]))}
+/** Shareable catalogue filters; removing one chip keeps the remaining choices active. */
+export function moodAnswersFromQuery(query:URLSearchParams):QuizAnswers{
+ const answers:QuizAnswers={};
+ for(const step of quizSteps){const value=query.get(step.key==='audience'?'for':step.key);if(value&&step.options.some(option=>option.id===value))answers[step.key]=value}
+ return answers;
+}
+export function moodCatalogProducts(products:Product[],answers:QuizAnswers){
+ return products.filter(product=>{
+  const number=Number(product.slug.slice(6));
+  const notes=[...product.topNotes,...product.heartNotes,...product.baseNotes].map(note=>note.split('|')[0]).join(' ').toLowerCase();
+  return (!answers.audience||answers.audience==='any'||product.audience===answers.audience||product.audience==='unisex')&&
+   (!answers.mood||!profile[answers.mood]||profile[answers.mood].includes(number))&&
+   (!answers.occasion||!profile[answers.occasion]||profile[answers.occasion].includes(number))&&
+   (!answers.note||!notePatterns[answers.note]||notePatterns[answers.note].test(notes));
+ });
+}
 export function recommendByMood(products:Product[],answers:QuizAnswers){
  if(!validQuizAnswers(answers))return [];
  const eligible=products.filter(p=>answers.audience==='any'||p.audience===answers.audience||p.audience==='unisex');

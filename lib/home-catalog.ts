@@ -7,7 +7,7 @@ export const audienceGroups=[
  {audience:'unisex',nameEn:'Unisex perfumes',nameAr:'عطور للجميع'},
 ] as const;
 /** Presentation is safe to prerender; only the live commerce response can enable a purchase. */
-export function pendingCatalog(products:Product[]):Product[]{return products.map(p=>({...p,inventoryStatus:'pending',variants:p.variants.map(v=>({...v,inStock:false}))}))}
+export function pendingCatalog(products:Product[]):Product[]{return products.map(p=>({...p,inStock:false,inventoryStatus:'pending',variants:p.variants.map(v=>({...v,inStock:false}))}))}
 
 /** Homepage merchandising is independent of gender; audience remains a catalogue filter. */
 export const homeSections=[

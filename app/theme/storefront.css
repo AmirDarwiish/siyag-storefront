@@ -2651,9 +2651,9 @@ textarea {
   flex-shrink:0}
 .product-purchase-dock svg {
   flex-shrink:0}
-.action:disabled {
+.action:disabled:not([data-inventory-pending=true]) {
   opacity:.65}
-.card-add:disabled {
+.card-add:disabled:not([data-inventory-pending=true]) {
   opacity:.65}
 .action[aria-busy=true] {
   cursor:progress}

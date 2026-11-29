@@ -1,7 +1,7 @@
 import {createCipheriv, createDecipheriv, createHash, randomBytes} from "node:crypto";
 import {NextRequest} from "next/server";
 
-type Session = {token:string;expires:number};
+export type Session = {token:string;expires:number;refreshToken?:string;refreshExpires?:number};
 export const sessionCookie = "siyag-office";
 const localQa=process.env.VERCEL!=="1"&&process.env.SIYAG_LOCAL_ADMIN_QA==="1";
 export const sessionOptions = {
@@ -15,12 +15,12 @@ function encryptionKey() {
 }
 export const adminConfigured=()=>Boolean(encryptionKey());
 
-export function createSession(token:string,expires:number) {
+export function createSession(token:string,expires:number,refreshToken?:string,refreshExpires?:number) {
   const secret=encryptionKey();
   if(!secret)throw new Error("Admin session is not configured.");
   const iv=randomBytes(12);
   const cipher=createCipheriv("aes-256-gcm",secret,iv);
-  const plain=JSON.stringify({token,expires} satisfies Session);
+  const plain=JSON.stringify({token,expires,refreshToken,refreshExpires} satisfies Session);
   return Buffer.concat([iv,cipher.update(plain,"utf8"),cipher.final(),cipher.getAuthTag()]).toString("base64url");
 }
 
@@ -35,7 +35,8 @@ export function readSession(request:NextRequest):Session|null {
     decipher.setAuthTag(bytes.subarray(-16));
     const plain=Buffer.concat([decipher.update(bytes.subarray(12,-16)),decipher.final()]);
     const session=JSON.parse(plain.toString("utf8")) as Session;
-    return session.expires>Date.now()&&/^[a-f0-9]{64}$/i.test(session.token)?session:null;
+    const validRefresh=typeof session.refreshToken==="string"&&/^[a-f0-9]{64}$/i.test(session.refreshToken)&&typeof session.refreshExpires==="number"&&session.refreshExpires>Date.now();
+    return (session.expires>Date.now()||validRefresh)&&/^[a-f0-9]{64}$/i.test(session.token)?session:null;
   }catch{return null}
 }
 

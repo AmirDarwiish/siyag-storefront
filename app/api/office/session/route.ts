@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
-import {adminConfigured,createSession,readSession,sameOrigin,sessionCookie,sessionOptions} from "@/lib/admin-session";
+import {adminConfigured,sameOrigin,sessionCookie,sessionOptions} from "@/lib/admin-session";
+import {renewOfficeSession,sessionFromResult,setOfficeSession,withRenewal} from "@/lib/admin-renewal";
 import {requestStore} from "@/lib/server-store";
 import type {StaffUser} from "@/lib/admin";
 
@@ -11,7 +12,9 @@ const bearer=(token:string)=>({Authorization:"Bearer "+token});
 
 export async function GET(request:NextRequest){
   const configured=adminConfigured();
-  const session=readSession(request);
+  if(request.headers.get("sec-fetch-site")==="cross-site")return forbidden();
+  const {session,renewed,failure}=await renewOfficeSession(request);
+  if(failure===503)return unavailable();
   if(!session)return json({configured,user:null});
   try{
     const result=await requestStore("/api/v1/admin/auth/me","",{headers:bearer(session.token)});
@@ -20,14 +23,16 @@ export async function GET(request:NextRequest){
       response.cookies.set(sessionCookie,"",{...sessionOptions,maxAge:0});
       return response;
     }
-    return result.ok?json({configured,user:await result.json()}):unavailable();
+    return result.ok?withRenewal(json({configured,user:await result.json()}),session,renewed):unavailable();
   }catch{return unavailable()}
 }
 
 async function authenticate(request:NextRequest,change:boolean){
   if(!sameOrigin(request))return forbidden();
   if(!adminConfigured())return json({detail:"جلسات الإدارة غير مفعّلة على الخادم."},503);
-  const session=change?readSession(request):null;
+  const renewal=change?await renewOfficeSession(request):null;
+  if(renewal?.failure===503)return unavailable();
+  const session=renewal?.session;
   if(change&&!session)return json({detail:"انتهت جلسة الإدارة. سجّل الدخول من جديد."},401);
   const body=await request.json().catch(()=>null);
   const fields=change?["currentPassword","newPassword"]:["email","password"];
@@ -44,12 +49,10 @@ async function authenticate(request:NextRequest,change:boolean){
       if(result.status===400||result.status===401)return json({detail:data?.detail||"راجع بيانات الدخول."},result.status);
       return unavailable();
     }
-    const {user,token,expiresAt}=data as {user:StaffUser;token:string;expiresAt:string};
-    const expiry=Date.parse(expiresAt);
-    if(!user||!/^[a-f0-9]{64}$/i.test(token)||!Number.isFinite(expiry)||expiry<=Date.now())return unavailable();
-    const response=json({user});
-    response.cookies.set(sessionCookie,createSession(token,expiry),{...sessionOptions,expires:new Date(expiry)});
-    return response;
+    const user=data?.user as StaffUser|undefined;
+    const fresh=sessionFromResult(data??{});
+    if(!user||!fresh)return unavailable();
+    return setOfficeSession(json({user}),fresh);
   }catch{return unavailable()}
 }
 export const POST=(request:NextRequest)=>authenticate(request,false);
@@ -57,7 +60,8 @@ export const PUT=(request:NextRequest)=>authenticate(request,true);
 
 export async function DELETE(request:NextRequest){
   if(!sameOrigin(request))return forbidden();
-  const session=readSession(request);
+  const {session,failure}=await renewOfficeSession(request);
+  if(failure===503)return unavailable();
   if(session){
     try{
       const result=await requestStore("/api/v1/admin/auth/session","",{method:"DELETE",headers:bearer(session.token)});

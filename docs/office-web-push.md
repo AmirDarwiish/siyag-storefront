@@ -9,3 +9,7 @@ Deploy the paired API update first. It supplies the stable public VAPID key and 
 After deployment, the owner must install the admin shortcut on iPhone, open it, sign in, open the bell and choose **تفعيل الإشعارات**, grant OS permission, then use **تجربة إشعار**. Provider acceptance is shown honestly; actual delivery is verified on the owner's device. Existing Focus and notification settings can suppress sound or presentation. The owner requested the order title «اوردر بيتزا جديد يا حموو», followed by customer name, products, sizes, quantities and total. OS previews may truncate long orders; tapping opens complete details.
 
 Checks: `pnpm check` includes service worker payload/click-routing tests and verifies it never caches responses. `pnpm build` must also pass. Local browser review reached the protected login page; authenticated visual review and actual iPhone delivery require the user's session/device.
+
+## Session renewal
+
+Office sessions now renew automatically through an encrypted HttpOnly refresh credential (30-day idle window, 180-day maximum). Publish the paired API before the storefront and sign in once to obtain the new cookie. Expiring the browsing token does not revoke device push. Explicit logout, account/password/role revocation, and unsubscribing still revoke delivery. See `renewable-staff-sessions.md` in the API repository for the design, deployment and rollback details.

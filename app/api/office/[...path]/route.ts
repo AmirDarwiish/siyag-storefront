@@ -1,5 +1,6 @@
 import {NextRequest} from "next/server";
-import {readSession,sameOrigin} from "@/lib/admin-session";
+import {sameOrigin} from "@/lib/admin-session";
+import {renewOfficeSession,withRenewal} from "@/lib/admin-renewal";
 import {requestStore} from "@/lib/server-store";
 import {revalidateTag} from 'next/cache';
 
@@ -33,13 +34,16 @@ const rules=[
 ];
 
 async function proxy(request:NextRequest,{params}:{params:Promise<{path:string[]}>}){
-  const session=readSession(request);
   const json=(detail:string,status:number)=>Response.json({detail},{status,headers:{"Cache-Control":"no-store"}});
-  if(!session)return json("يرجى تسجيل الدخول إلى لوحة الإدارة.",401);
   const path=(await params).path.join("/");
   const rule=rules.find(rule=>rule.method===request.method&&rule.pattern.test(path));
   if(!rule||path.length>220)return json("المسار غير متاح.",404);
   if(request.method!=="GET"&&!sameOrigin(request))return json("الطلب صادر من عنوان غير مسموح.",403);
+  if(request.headers.get("sec-fetch-site")==="cross-site")return json("الطلب صادر من عنوان غير مسموح.",403);
+  const {session,renewed,failure}=await renewOfficeSession(request);
+  if(failure===503)return json("تعذّر تجديد الجلسة مؤقتًا. حاول مرة أخرى.",503);
+  if(!session)return json("يرجى تسجيل الدخول إلى لوحة الإدارة.",401);
+  const finish=(response:Response)=>withRenewal(response,session,renewed);
   try{
     const headers=new Headers({Authorization:"Bearer "+session.token});
     let body:BodyInit|undefined;
@@ -60,10 +64,10 @@ async function proxy(request:NextRequest,{params}:{params:Promise<{path:string[]
     if(response.status===401)return json("انتهت جلسة الإدارة. سجّل الدخول من جديد.",401);
     if(response.status===403)return json("صلاحيتك لا تسمح بهذا الإجراء.",403);
     if(response.ok&&request.method==='PUT'&&path.startsWith('content/'))revalidateTag('store-variant-media',{expire:0});
-    return new Response(response.status===204?null:response.body,{status:response.status,headers:{
+    return finish(new Response(response.status===204?null:response.body,{status:response.status,headers:{
       "Content-Type":response.headers.get("Content-Type")||"application/json",
       "Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
-    }});
+    }}));
   }catch{return json("تعذّر الاتصال بخادم الإدارة.",502)}
 }
 export {proxy as GET,proxy as POST,proxy as PUT};

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url),ts=require('typescript'),next=require('next/server');
+process.env.SIYAG_ADMIN_SESSION_SECRET='local-test-only-secret-'.repeat(3);
+function load(file,mocks={}){const exports={};vm.runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:n=>mocks[n]??require(n),process,Buffer,Date,Response,Headers,URL,setTimeout,clearTimeout});return exports;}
+const sessions=load('lib/admin-session.ts');let status=200,calls=0;
+const token='a'.repeat(64),refreshToken='b'.repeat(64);
+const renewal=load('lib/admin-renewal.ts',{'./admin-session':sessions,'./server-store':{requestStore:async()=>{calls++;return Response.json({token,expiresAt:new Date(Date.now()+8*3600e3).toISOString(),refreshToken,refreshExpiresAt:new Date(Date.now()+30*86400e3).toISOString()},{status});}}});
+const req=(expiry=Date.now()-1000,refreshExpiry=Date.now()+86400e3)=>new next.NextRequest('https://siyag.example/api/office/session',{headers:{cookie:`${sessions.sessionCookie}=${sessions.createSession(token,expiry,refreshToken,refreshExpiry)}`}});
+assert(sessions.readSession(req()),'expired access keeps a live refresh cookie');
+assert.equal(sessions.readSession(req(Date.now()-1000,Date.now()-1000)),null,'expired refresh rejects cookie');
+const result=await renewal.renewOfficeSession(req());assert(result.renewed);assert.equal(result.session.token,token);
+const response=renewal.withRenewal(Response.json({ok:true}),result.session,true);const cookie=response.headers.get('set-cookie');
+assert(cookie.includes('HttpOnly')&&cookie.includes('SameSite=strict')&&cookie.includes('Path=/api/office'));
+assert(!cookie.includes(token)&&!cookie.includes(refreshToken),'tokens encrypted in cookie');
+const before=calls;assert(!(await renewal.renewOfficeSession(req(Date.now()+8*3600e3))).renewed);assert.equal(calls,before);
+status=503;assert.equal((await renewal.renewOfficeSession(req())).failure,503,'temporary failure does not become logout');
+status=401;assert.equal((await renewal.renewOfficeSession(req())).failure,401,'revocation cannot refresh');
+status=200;await Promise.all(Array.from({length:8},async()=>assert((await renewal.renewOfficeSession(req())).renewed)));
+assert.equal(renewal.sessionFromResult({token,expiresAt:'bad'}),null);
+const route=load('app/api/office/session/route.ts',{'@/lib/admin-session':sessions,'@/lib/admin-renewal':renewal,'@/lib/server-store':{requestStore:async()=>Response.json({id:'owner'})}});
+const cross=new next.NextRequest('https://siyag.example/api/office/session',{method:'DELETE',headers:{origin:'https://evil.example','sec-fetch-site':'cross-site'}});
+assert.equal((await route.DELETE(cross)).status,403);
+const proxy=load('app/api/office/[...path]/route.ts',{'@/lib/admin-session':sessions,'@/lib/admin-renewal':renewal,'@/lib/server-store':{requestStore:async()=>Response.json({ok:true})},'next/cache':{revalidateTag(){}}});
+const apiRequest=req();const proxied=await proxy.GET(apiRequest,{params:Promise.resolve({path:['orders']})});assert.equal(proxied.status,200);assert(proxied.headers.get('set-cookie'));
+console.log('Office session checks passed: expired access renewal, encrypted persistent cookie, expiry, concurrent refresh, transient failure, revocation, CSRF and proxy renewal.');

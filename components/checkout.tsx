@@ -41,10 +41,35 @@ export function Checkout(){
   const [expressLoading,setExpressLoading]=useState(true);
   const [expressError,setExpressError]=useState(false);
   const expressToken=useRef("");
+  const checkoutPage=useRef<HTMLElement>(null);
+  const submitDock=useRef<HTMLDivElement>(null);
   const submitting=useRef(false);
   const began=useRef(false);
   const completed=useRef(false);
   const cart=express?(expressCart??{lines:[],subtotalMinor:0,currency:"EGP"}):regularCart;
+  useEffect(()=>{
+    let frame=0;
+    const position=()=>{
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const main=checkoutPage.current,dock=submitDock.current;
+        if(!main||!dock)return;
+        const overlap=Math.max(0,window.innerHeight-main.getBoundingClientRect().bottom);
+        dock.style.transform="translateY(-"+overlap+"px)";
+      });
+    };
+    window.addEventListener("scroll",position,{passive:true});
+    window.addEventListener("resize",position);
+    const observer=new ResizeObserver(position);
+    if(checkoutPage.current)observer.observe(checkoutPage.current);
+    position();
+    return()=>{
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll",position);
+      window.removeEventListener("resize",position);
+    };
+  },[expressLoading,expressError,cart.lines.length]);
   const token=()=>express?expressToken.current:regularToken();
   useEffect(()=>{
     if(new URLSearchParams(location.search).get("express")!=="1"){setExpressLoading(false);return}
@@ -160,7 +185,7 @@ export function Checkout(){
       {!busy&&<Link className="action ink" href="/shop">{tr("Explore the collection","استكشف التشكيلة")}</Link>}
     </div>
   </main>;
-  return <main className="container utility checkout-page">
+  return <main ref={checkoutPage} className="container utility checkout-page">
     <div className="checkout-heading">
       <div><span className="eyebrow">SIYAG PARFUMS</span><h1>{tr("Checkout","إتمام الطلب")}</h1></div>
       <span className="checkout-secure"><ShieldCheck size={19}/>{tr("Secure checkout","إتمام طلب آمن")}</span>
@@ -186,7 +211,7 @@ export function Checkout(){
             const bottom=top+(viewport?.height??window.innerHeight);
             const header=document.querySelector(".site-header")?.getBoundingClientRect();
             const visibleTop=Math.max(top,header?.bottom??top)+8;
-            let visibleBottom=bottom-8;
+            let visibleBottom=bottom-80;
             for(const selector of [".checkout-submit-dock",".consent-panel"]){
               const overlay=document.querySelector(selector)?.getBoundingClientRect();
               if(overlay&&overlay.bottom>visibleTop&&overlay.top<bottom&&overlay.right>label.getBoundingClientRect().left&&overlay.left<label.getBoundingClientRect().right)
@@ -264,7 +289,7 @@ export function Checkout(){
         <Summary quote={activeQuote} subtotal={cart.subtotalMinor}/>
       </aside>
     </div>
-    <div className="checkout-submit-dock">
+    <div ref={submitDock} className="checkout-submit-dock">
       {waitingForQuote&&!activeQuote&&!error&&ship&&<small role="status">{tr("Updating your total…","جاري تحديث الإجمالي…")}</small>}
       <button type="submit" form="checkout-delivery" className="checkout-submit" disabled={demo||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>
         <span className="checkout-submit-label">{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}<ArrowUpRight size={17} aria-hidden="true"/></span>

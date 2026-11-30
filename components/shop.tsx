@@ -1,4 +1,5 @@
 "use client";
+import {Skeleton} from "./skeleton";
 import {StorePhoto} from "@/components/store-image";
 
 import {commerce} from "@/lib/commerce";
@@ -162,7 +163,7 @@ export function Shop(){
           {page?.moodFallback&&<h3 className="mood-alternatives-heading">{tr('Closest to your choices','أقرب عطور لاختياراتك')}</h3>}
           {!!page?.totalCount&&<p className="results-count">{page.totalCount} {tr(page.totalCount===1?"fragrance":"fragrances","عطر")}</p>}
           {showState?<CatalogNotice status={status} onRetry={()=>setRetry(value=>value+1)}/>:!page?
-            <div className="product-grid" aria-busy="true">{[1,2,3].map(x=><div className="skeleton" key={x}/>)}</div>:
+            <div className="product-grid" aria-busy="true">{[1,2,3].map(x=><Skeleton shape="card" key={x}/>)}</div>:
             <div className="product-grid">{page.data.map(item=>{const p=query.get("collection")==="discovery"?discoveryProduct(item):item;return <ProductCard key={p.id+queryString} product={p} preferred={p.variants.find(v=>(!query.get("format")||v.format===query.get("format"))&&(!query.get("sizeMl")||v.sizeMl===Number(query.get("sizeMl")))&&v.inStock)?.id}/>})}</div>}
           {hasMore&&<button ref={moreButton} className="text-link" type="button" disabled={moreStatus==="loading"} onClick={()=>loadMore.current?.()}>
             {moreStatus==="loading"?tr("Loading fragrances…","بنحمّل العطور…"):moreStatus==="error"?tr("Try loading more again","حاول تحميل باقي العطور تاني"):tr("Load more fragrances","عرض عطور أكتر")}

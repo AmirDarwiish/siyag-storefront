@@ -203,6 +203,8 @@ export function Checkout(){
         const label=field.closest("label")??field;
         const viewport=window.visualViewport;
         let frame=0;
+        let settle=0;
+        let expire=0;
         function reveal(){
           cancelAnimationFrame(frame);
           frame=requestAnimationFrame(()=>{
@@ -226,19 +228,24 @@ export function Checkout(){
         }
         function stop(){
           cancelAnimationFrame(frame);
-          viewport?.removeEventListener("resize",reveal);
-          viewport?.removeEventListener("scroll",reveal);
-          window.removeEventListener("resize",reveal);
+          viewport?.removeEventListener("resize",scheduleReveal);
+          window.clearTimeout(settle);
+          window.clearTimeout(expire);
+          window.removeEventListener("resize",scheduleReveal);
           field.removeEventListener("blur",stop);
           stopFieldReveal.current=null;
         }
-        viewport?.addEventListener("resize",reveal);
-        viewport?.addEventListener("scroll",reveal);
-        window.addEventListener("resize",reveal);
+        function scheduleReveal(){
+          window.clearTimeout(settle);
+          settle=window.setTimeout(reveal,180);
+        }
+        viewport?.addEventListener("resize",scheduleReveal);
+        window.addEventListener("resize",scheduleReveal);
         field.addEventListener("blur",stop,{once:true});
         stopFieldReveal.current=stop;
         field.focus({preventScroll:true});
-        reveal();
+        scheduleReveal();
+        expire=window.setTimeout(stop,1500);
         track("checkout_validation",{result:"invalid_input"});
       }} onSubmit={submit}><fieldset disabled={pending||loading}>
         <legend><MapPin size={21}/>{tr("Delivery details","بيانات التوصيل")}</legend>

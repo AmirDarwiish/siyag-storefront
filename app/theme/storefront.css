@@ -1594,6 +1594,11 @@ textarea {
 .checkout-submit-dock > small {display:block;text-align:center}
 .checkout-page:has(.checkout-submit-dock) {padding-bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
 .checkout-page:has(#checkout-delivery :is(input,textarea,select):focus) .checkout-submit-dock {display:none}
+body:has(#checkout-delivery :is(input,textarea,select):focus) .whatsapp-chat {display:none}
+.checkout-page:has(#checkout-delivery :is(input,textarea,select):focus) :is(.checkout-form,.order-summary) {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none}
+html:has(#checkout-delivery :is(input,textarea,select):focus) {scroll-behavior:auto}
 body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
 #checkout-delivery :is(input,select,textarea,.form-error) {scroll-margin-block:calc(var(--store-header-offset) + var(--space-6)) var(--whatsapp-dock-clearance)}
 .checkout-submit {

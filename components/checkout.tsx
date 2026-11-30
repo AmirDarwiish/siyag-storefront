@@ -78,6 +78,8 @@ export function Checkout(){
   const [quote,setQuote]=useState<{key:string;value:Quote}>();
   const [error,setError]=useState("");
   const [pending,setPending]=useState(false);
+  const [waitingForQuote,setWaitingForQuote]=useState(false);
+  const quoteError=useRef<HTMLParagraphElement>(null);
   const [loading,setLoading]=useState(true);
   const key=JSON.stringify([governorate,ship,applied,cart.lines.map(l=>[l.variantId,l.quantity])]);
   const delivery=shipping.find(option=>option.code===ship && option.governorate===governorate);
@@ -114,7 +116,13 @@ export function Checkout(){
   },[key,demo,expressLoading]);
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(demo||expressLoading||!activeQuote||submitting.current||pending||!settings?.acceptOrders||cart.lines.some(line=>!line.available))return;
+    if(demo||expressLoading||submitting.current||pending||!settings?.acceptOrders||cart.lines.some(line=>!line.available))return;
+    if(!activeQuote){
+      if(error)quoteError.current?.focus();
+      else setWaitingForQuote(true);
+      return;
+    }
+    setWaitingForQuote(false);
     const form=new FormData(event.currentTarget);
     submitting.current=true;setPending(true);setError("");
     track("add_payment_info",{...cartData(cart),payment_type:method,step:"submit"});
@@ -159,7 +167,15 @@ export function Checkout(){
 
     {express&&<p className="express-note">{tr("Direct purchase · items in your original bag stay saved.","شراء مباشر · منتجات حقيبتك الأصلية محفوظة.")}</p>}
     <div className="checkout-grid">
-      <form className="checkout-form" data-clarity-mask="true" onInvalidCapture={()=>track("checkout_validation",{result:"invalid_input"})} onSubmit={submit}><fieldset disabled={pending||loading}>
+      <form id="checkout-delivery" className="checkout-form" data-clarity-mask="true" onInvalidCapture={event=>{
+        const field=event.target;
+        if(!(field instanceof HTMLElement)||field!==event.currentTarget.querySelector("input:invalid,select:invalid,textarea:invalid"))return;
+        const section=field.closest("details");
+        if(section)section.open=true;
+        field.scrollIntoView({block:"center",behavior:"instant"});
+        field.focus({preventScroll:true});
+        track("checkout_validation",{result:"invalid_input"});
+      }} onSubmit={submit}><fieldset disabled={pending||loading}>
         <legend><MapPin size={21}/>{tr("Delivery details","بيانات التوصيل")}</legend>
         <div className="field-grid">
           <label>{tr("Full name","الاسم بالكامل")}<input name="name" value={details.name} onChange={e=>changeDetail("name",e.target.value)} autoComplete="name" required maxLength={120}/></label>
@@ -195,8 +211,8 @@ export function Checkout(){
         </div>
         {!demo&&settings&&!settings.acceptOrders&&<p role="alert">{tr("Orders are temporarily paused.","الطلبات متوقفة مؤقتًا.")}</p>}
         {!loading&&!shipping.length&&<p role="alert">{tr("Delivery options haven’t been published yet.","خيارات التوصيل غير متاحة حاليًا.")}</p>}
-        {error&&<p className="form-error" role="alert">{error}</p>}
-        <button type="submit" className="action ink" disabled={demo||!activeQuote||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}{activeQuote&&<strong>{money(activeQuote.totalMinor,lang)}</strong>}<ArrowUpRight size={16}/></button>
+        {error&&<p ref={quoteError} tabIndex={-1} className="form-error" role="alert">{error}</p>}
+
       <p className="purchase-note">{tr("By placing an order, review our","قبل تأكيد الطلب، راجع")} <Link className="text-link" href="/policies/terms">{tr("shopping terms","شروط التسوق")}</Link> · <Link className="text-link" href="/policies/returns">{tr("returns information","معلومات الاسترجاع")}</Link>.</p>
       </fieldset></form>
       <aside id="checkout-summary" className="order-summary">
@@ -207,6 +223,10 @@ export function Checkout(){
         {applied&&<button className="text-link" type="button" onClick={()=>{setApplied("");setPromotion("")}}>{tr("Remove promo code","إزالة كود الخصم")}</button>}
         <Summary quote={activeQuote} subtotal={cart.subtotalMinor}/>
       </aside>
+    </div>
+    <div className="checkout-submit-dock">
+      {waitingForQuote&&!activeQuote&&!error&&ship&&<small role="status">{tr("Updating your total…","جاري تحديث الإجمالي…")}</small>}
+      <button type="submit" form="checkout-delivery" className="action ink" disabled={demo||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}{activeQuote&&<strong>{money(activeQuote.totalMinor,lang)}</strong>}<ArrowUpRight size={16}/></button>
     </div>
   </main>;
 }

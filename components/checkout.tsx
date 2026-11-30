@@ -79,6 +79,8 @@ export function Checkout(){
   const [error,setError]=useState("");
   const [pending,setPending]=useState(false);
   const [waitingForQuote,setWaitingForQuote]=useState(false);
+  const stopFieldReveal=useRef<(()=>void)|null>(null);
+  useEffect(()=>()=>stopFieldReveal.current?.(),[]);
   const quoteError=useRef<HTMLParagraphElement>(null);
   const [loading,setLoading]=useState(true);
   const key=JSON.stringify([governorate,ship,applied,cart.lines.map(l=>[l.variantId,l.quantity])]);
@@ -172,8 +174,46 @@ export function Checkout(){
         if(!(field instanceof HTMLElement)||field!==event.currentTarget.querySelector("input:invalid,select:invalid,textarea:invalid"))return;
         const section=field.closest("details");
         if(section)section.open=true;
-        field.scrollIntoView({block:"center",behavior:"instant"});
+        stopFieldReveal.current?.();
+        const label=field.closest("label")??field;
+        const viewport=window.visualViewport;
+        let frame=0;
+        function reveal(){
+          cancelAnimationFrame(frame);
+          frame=requestAnimationFrame(()=>{
+            if(document.activeElement!==field)return;
+            const top=viewport?.offsetTop??0;
+            const bottom=top+(viewport?.height??window.innerHeight);
+            const header=document.querySelector(".site-header")?.getBoundingClientRect();
+            const visibleTop=Math.max(top,header?.bottom??top)+8;
+            let visibleBottom=bottom-8;
+            for(const selector of [".checkout-submit-dock",".consent-panel"]){
+              const overlay=document.querySelector(selector)?.getBoundingClientRect();
+              if(overlay&&overlay.bottom>visibleTop&&overlay.top<bottom&&overlay.right>label.getBoundingClientRect().left&&overlay.left<label.getBoundingClientRect().right)
+                visibleBottom=Math.min(visibleBottom,overlay.top-8);
+            }
+            const rect=label.getBoundingClientRect();
+            if(rect.top<visibleTop||rect.bottom>visibleBottom){
+              const target=visibleTop+Math.max(0,(visibleBottom-visibleTop-rect.height)/2);
+              window.scrollBy({top:rect.top-target,behavior:"instant"});
+            }
+          });
+        }
+        function stop(){
+          cancelAnimationFrame(frame);
+          viewport?.removeEventListener("resize",reveal);
+          viewport?.removeEventListener("scroll",reveal);
+          window.removeEventListener("resize",reveal);
+          field.removeEventListener("blur",stop);
+          stopFieldReveal.current=null;
+        }
+        viewport?.addEventListener("resize",reveal);
+        viewport?.addEventListener("scroll",reveal);
+        window.addEventListener("resize",reveal);
+        field.addEventListener("blur",stop,{once:true});
+        stopFieldReveal.current=stop;
         field.focus({preventScroll:true});
+        reveal();
         track("checkout_validation",{result:"invalid_input"});
       }} onSubmit={submit}><fieldset disabled={pending||loading}>
         <legend><MapPin size={21}/>{tr("Delivery details","بيانات التوصيل")}</legend>
@@ -226,7 +266,10 @@ export function Checkout(){
     </div>
     <div className="checkout-submit-dock">
       {waitingForQuote&&!activeQuote&&!error&&ship&&<small role="status">{tr("Updating your total…","جاري تحديث الإجمالي…")}</small>}
-      <button type="submit" form="checkout-delivery" className="action ink" disabled={demo||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}{activeQuote&&<strong>{money(activeQuote.totalMinor,lang)}</strong>}<ArrowUpRight size={16}/></button>
+      <button type="submit" form="checkout-delivery" className="checkout-submit" disabled={demo||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>
+        <span className="checkout-submit-label">{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}<ArrowUpRight size={17} aria-hidden="true"/></span>
+        {activeQuote&&<span className="checkout-submit-total"><small>{tr("Total","الإجمالي")}</small><bdi>{money(activeQuote.totalMinor,lang)}</bdi></span>}
+      </button>
     </div>
   </main>;
 }

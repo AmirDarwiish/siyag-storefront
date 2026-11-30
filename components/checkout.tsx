@@ -11,6 +11,7 @@ import {track,cartData,allowed} from "@/lib/analytics";
 import {useStore} from "./store-context";
 import {ReviewButton} from "./reviews";
 import type {OrderProof} from "@/lib/reviews";
+import {readLocal,writeLocal} from "@/lib/browser-storage";
 import {governorates} from "@/lib/governorates";
 import {emptyCheckoutDetails,readCheckoutDetails,storeCheckoutDetails,type CheckoutDetails} from "@/lib/checkout-details";
 
@@ -39,7 +40,6 @@ export function Checkout(){
   const [expressCart,setExpressCart]=useState<Cart>();
   const [expressLoading,setExpressLoading]=useState(true);
   const [expressError,setExpressError]=useState(false);
-  const [summaryOpen,setSummaryOpen]=useState(false);
   const expressToken=useRef("");
   const submitting=useRef(false);
   const began=useRef(false);
@@ -63,12 +63,15 @@ export function Checkout(){
   const [settings,setSettings]=useState<Settings|undefined>(demo?previewSettings:undefined);
   const [shipping,setShipping]=useState<Shipping[]>(demo?previewShipping:[]);
   const [details,setDetails]=useState(emptyCheckoutDetails);
-  const [rememberDetails,setRememberDetails]=useState(false);
+  const [rememberDetails,setRememberDetails]=useState(true);
+  const [detailsReady,setDetailsReady]=useState(false);
   const {governorate}=details;
   function changeDetail(field:keyof CheckoutDetails,value:string){
     setDetails(previous=>({...previous,[field]:value}));
   }
-  const [ship,setShip]=useState("");
+  const [chosenShip,setShip]=useState("");
+  const optionsForRegion=shipping.filter(option=>option.governorate===governorate);
+  const ship=optionsForRegion.length===1?optionsForRegion[0].code:chosenShip;
   const [promotion,setPromotion]=useState("");
   const [applied,setApplied]=useState("");
   const [method,setMethod]=useState("cashOnDelivery");
@@ -84,19 +87,21 @@ export function Checkout(){
   useEffect(()=>{
     if(demo){setLoading(false);return}
     const stored=readCheckoutDetails();
-    setRememberDetails(Boolean(stored));
+    setRememberDetails(readLocal("siyag-remember-delivery")!=="off");
+    setDetailsReady(true);
     if(stored)setDetails(stored);
     const controller=new AbortController();
     const options={signal:controller.signal};
     Promise.all([api<Settings>("store/settings",options),api<Shipping[]>("store/shipping",options)]).then(([settings,shipping])=>{
       setSettings(settings);setShipping(shipping);setMethod(settings.paymentMethods[0]??"cashOnDelivery");
-      if(stored?.governorate)setShip(shipping.find(option=>option.governorate===stored.governorate)?.code??"");
+      const regions=[...new Set(shipping.map(option=>option.governorate))];
+      setDetails(previous=>({...previous,governorate:regions.includes(previous.governorate)?previous.governorate:regions.length===1?regions[0]:""}));
     }).catch(()=>{if(!controller.signal.aborted)setError("Could not load delivery and payment options.")}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});
     return()=>controller.abort();
   },[demo]);
   useEffect(()=>{
-    if(!demo&&rememberDetails)storeCheckoutDetails(details);
-  },[demo,rememberDetails,details]);
+    if(!demo&&detailsReady&&rememberDetails)storeCheckoutDetails(details);
+  },[demo,detailsReady,rememberDetails,details]);
   useEffect(()=>{
     if(demo||expressLoading||!ship||!governorate||!cart.lines.length)return;
     const controller=new AbortController();
@@ -151,27 +156,29 @@ export function Checkout(){
       <span className="checkout-secure"><ShieldCheck size={19}/>{tr("Secure checkout","إتمام طلب آمن")}</span>
     </div>
     {demo&&<p className="checkout-preview">{tr("Design preview · delivery charges are illustrative. Order submission is disabled.","معاينة التصميم · رسوم التوصيل توضيحية وتأكيد الطلب متوقف.")}</p>}
-    <p className="checkout-intro">{tr("Your fragrance, a few details away. No account needed.","عطرك قرب يوصل لك. كمّل بياناتك بدون إنشاء حساب.")}</p>
 
     {express&&<p className="express-note">{tr("Direct purchase · items in your original bag stay saved.","شراء مباشر · منتجات حقيبتك الأصلية محفوظة.")}</p>}
-    <button type="button" className="summary-toggle" aria-expanded={summaryOpen} aria-controls="checkout-summary" onClick={()=>setSummaryOpen(!summaryOpen)}>{tr(summaryOpen?"Hide order summary":"Show order summary",summaryOpen?"إخفاء ملخص الطلب":"عرض ملخص الطلب")}<strong>{money(activeQuote?.totalMinor??cart.subtotalMinor,lang)}</strong></button>
     <div className="checkout-grid">
       <form className="checkout-form" data-clarity-mask="true" onInvalidCapture={()=>track("checkout_validation",{result:"invalid_input"})} onSubmit={submit}><fieldset disabled={pending||loading}>
         <legend><MapPin size={21}/>{tr("Delivery details","بيانات التوصيل")}</legend>
         <div className="field-grid">
           <label>{tr("Full name","الاسم بالكامل")}<input name="name" value={details.name} onChange={e=>changeDetail("name",e.target.value)} autoComplete="name" required maxLength={120}/></label>
           <label>{tr("Mobile number","رقم الموبايل")}<input name="phone" value={details.phone} onChange={e=>changeDetail("phone",e.target.value)} type="tel" autoComplete="tel" inputMode="tel" dir="ltr" placeholder="01012345678" title={tr("Enter an Egyptian mobile number, e.g. 01012345678","أدخل رقم موبايل مصري مثل 01012345678")} required maxLength={13} pattern={"(?:01|\\+201)[0125][0-9]{8}"}/></label>
-          <label>{method==="paymob"?tr("Email","البريد الإلكتروني"):tr("Email · optional","البريد الإلكتروني · اختياري")}<input name="email" value={details.email} onChange={e=>changeDetail("email",e.target.value)} type="email" autoComplete="email" required={method==="paymob"} maxLength={254}/></label>
-          <label>{tr("Governorate","المحافظة")}<select required value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip(shipping.find(s=>s.governorate===next)?.code??"")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select></label>
+          {method==="paymob"&&<label>{tr("Email","البريد الإلكتروني")}<input name="email" value={details.email} onChange={e=>changeDetail("email",e.target.value)} type="email" autoComplete="email" required maxLength={254}/></label>}
+          <label>{tr("Governorate","المحافظة")}<select required value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip("")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select></label>
           <label>{tr("City / district","المدينة / المنطقة")}<input name="city" value={details.city} onChange={e=>changeDetail("city",e.target.value)} autoComplete="address-level2" required maxLength={100}/></label>
-          <label>{tr("Delivery option","طريقة التوصيل")}<select required value={ship} onChange={e=>setShip(e.target.value)}><option value="">{tr("Choose delivery","اختر طريقة التوصيل")}</option>{shipping.filter(s=>s.governorate===governorate).map(s=><option value={s.code} key={s.code}>{name(s,lang)} · {money(s.feeMinor,lang)}</option>)}</select></label>
+          {optionsForRegion.length===1&&<p>{name(optionsForRegion[0],lang)} · {money(optionsForRegion[0].feeMinor,lang)}</p>}
+          {optionsForRegion.length>1&&<label>{tr("Delivery option","طريقة التوصيل")}<select required value={ship} onChange={e=>setShip(e.target.value)}><option value="">{tr("Choose delivery","اختر طريقة التوصيل")}</option>{optionsForRegion.map(s=><option value={s.code} key={s.code}>{name(s,lang)} · {money(s.feeMinor,lang)}</option>)}</select></label>}
           <label className="wide">{tr("Street, building and apartment","الشارع والعمارة والشقة")}<input name="address" value={details.address} onChange={e=>changeDetail("address",e.target.value)} autoComplete="street-address" required maxLength={500}/></label>
-          <label className="wide">{tr("Delivery notes · optional","ملاحظات التوصيل · اختياري")}<textarea name="notes" rows={2} maxLength={500}/></label>
+          <details className="wide"><summary>{tr("Optional details","تفاصيل اختيارية")}</summary>
+            {method!=="paymob"&&<label>{tr("Email · optional","البريد الإلكتروني · اختياري")}<input name="email" value={details.email} onChange={e=>changeDetail("email",e.target.value)} type="email" autoComplete="email" maxLength={254}/></label>}
+          <label className="wide">{tr("Delivery notes · optional","ملاحظات التوصيل · اختياري")}<textarea name="notes" rows={2} maxLength={500}/></label></details>
         </div>
         {!demo&&<label className="remember-delivery">
           <input type="checkbox" checked={rememberDetails} onChange={event=>{
             const checked=event.target.checked;
             setRememberDetails(checked);
+            writeLocal("siyag-remember-delivery",checked?null:"off");
             if(!checked)storeCheckoutDetails(null);
           }}/>
           <span>{tr("Remember delivery details on this browser","افتكر بيانات التوصيل على المتصفح ده")}
@@ -192,10 +199,11 @@ export function Checkout(){
         <button type="submit" className="action ink" disabled={demo||!activeQuote||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}{activeQuote&&<strong>{money(activeQuote.totalMinor,lang)}</strong>}<ArrowUpRight size={16}/></button>
       <p className="purchase-note">{tr("By placing an order, review our","قبل تأكيد الطلب، راجع")} <Link className="text-link" href="/policies/terms">{tr("shopping terms","شروط التسوق")}</Link> · <Link className="text-link" href="/policies/returns">{tr("returns information","معلومات الاسترجاع")}</Link>.</p>
       </fieldset></form>
-      <aside id="checkout-summary" className={`order-summary ${summaryOpen?"summary-expanded":""}`}>
+      <aside id="checkout-summary" className="order-summary">
         <h2><PackageCheck size={21}/>{tr("Order summary","ملخص الطلب")}</h2>
-        {cart.lines.map(l=><div className="summary-line" key={l.variantId}><StoreImage src={imageUrl(l.image)} alt="" width={64} height={72} sizes="64px"/><div><strong>{name(l,lang)}</strong><small>{l.sizeMl} {tr("ml","مل")} × {l.quantity}</small></div><span>{money(l.unitPriceMinor*l.quantity,lang)}</span></div>)}
-        {!demo&&<form className="promo" onSubmit={e=>{e.preventDefault();setApplied(promotion.trim())}}><input autoComplete="off" value={promotion} onChange={e=>setPromotion(e.target.value)} maxLength={100} placeholder={tr("Promo code","كود الخصم")} aria-label={tr("Promo code","كود الخصم")}/><button type="submit" disabled={!ship||pending}>{tr("Apply","تطبيق")}</button></form>}
+        <div className="checkout-items" role="region" aria-label={tr("Order items","منتجات الطلب")} tabIndex={0}>{cart.lines.map(l=><div className="summary-line" key={l.variantId}><StoreImage src={imageUrl(l.image)} alt="" width={64} height={72} sizes="64px"/><div><strong>{name(l,lang)}</strong><small>{l.sizeMl} {tr("ml","مل")} × {l.quantity}</small></div><span>{money(l.unitPriceMinor*l.quantity,lang)}</span></div>)}</div>
+        {!demo&&<form className="promo" onSubmit={e=>{e.preventDefault();setApplied(promotion.trim())}}><input autoComplete="off" value={promotion} onChange={e=>setPromotion(e.target.value)} maxLength={100} placeholder={tr("Promo code","كود الخصم")} aria-label={tr("Promo code","كود الخصم")}/><button type="submit" disabled={pending||(!promotion.trim()&&!applied)}>{tr("Apply","تطبيق")}</button></form>}
+        {applied&&!ship&&<p role="status">{tr("Choose delivery to check your code.","اختر التوصيل عشان نراجع كود الخصم.")}</p>}
         {applied&&<button className="text-link" type="button" onClick={()=>{setApplied("");setPromotion("")}}>{tr("Remove promo code","إزالة كود الخصم")}</button>}
         <Summary quote={activeQuote} subtotal={cart.subtotalMinor}/>
       </aside>

@@ -1585,7 +1585,8 @@ textarea {
   position:sticky;
   top:calc(var(--store-header-offset) + var(--space-5));
   padding:var(--commerce-padding);
-  background:var(--commerce-summary-surface);
+  background:var(--glass-surface);
+  backdrop-filter:blur(var(--commerce-blur));
   border:var(--commerce-border);
   border-radius:var(--commerce-radius)}
 .checkout-page .summary-line {
@@ -2069,8 +2070,17 @@ textarea {
 .checkout-page .payment-choice[data-selected=true] {
   border-color:var(--color-muted);
   box-shadow:var(--shadow-float)}
-.summary-toggle {
-  display:none}
+.checkout-items {
+  max-block-size:min(36dvh, 24rem);
+  overflow-y:auto;
+  scrollbar-width:thin}
+.checkout-page .checkout-items .summary-line {
+  background:var(--commerce-glass-surface)}
+.checkout-page details.wide summary {
+  cursor:pointer;
+  font-size:var(--type-label)}
+.checkout-page details.wide[open] label {
+  margin-block-start:var(--space-4)}
 .express-note {
   padding:var(--space-5);
   border-inline-start:2px solid var(--color-muted);
@@ -3566,21 +3576,9 @@ body {
 .checkout-page .checkout-form {
   width:100%}
 .checkout-page .order-summary {
-  display:none;
   width:100%;
   position:static;
   order:-1}
-.checkout-page .order-summary.summary-expanded {
-  display:block}
-.summary-toggle {
-  display:flex;
-  width:100%;
-  align-items:center;
-  justify-content:space-between;
-  gap:var(--space-5);
-  padding:var(--space-6) 0;
-  border-block:1px solid var(--line);
-  font-size:var(--type-label)}
 .checkout-progress {
   gap:var(--space-6);
   font-size:var(--type-caption);

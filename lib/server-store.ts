@@ -1,3 +1,4 @@
+import {createCatalogLoader} from "./catalog-loader";
 import type { Product } from "./store";
 import {publishedProduct} from "./published-catalog";
 
@@ -17,4 +18,15 @@ export async function loadProduct(slug:string):Promise<Product|null> {
   if(!approved)return null;
   const {livePublishedProducts}=await import("./server-catalog");
   return (await livePublishedProducts()).find(p=>p.id===approved.id)??null;
+}
+
+
+// Only public checkout configuration is reused. Cart quotes and orders always reach commerce.
+const checkoutOptions=new Map(["settings","shipping"].map(name=>[name,createCatalogLoader(async()=>{
+  const response=await requestStore("/api/v1/store/"+name);
+  if(!response.ok)throw new Error("Checkout options unavailable");
+  return response.json();
+},{ttlMs:15000,retryMs:0})]));
+export async function checkoutOptionsResponse(name:string){
+  return Response.json(await checkoutOptions.get(name)!(),{headers:{"Cache-Control":"no-store"}});
 }

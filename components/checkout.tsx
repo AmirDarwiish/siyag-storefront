@@ -55,7 +55,8 @@ export function Checkout(){
         const main=checkoutPage.current,dock=submitDock.current;
         if(!main||!dock)return;
         const overlap=Math.max(0,window.innerHeight-main.getBoundingClientRect().bottom);
-        dock.style.transform="translateY(-"+overlap+"px)";
+        const transform="translateY(-"+overlap+"px)";
+        if(dock.style.transform!==transform)dock.style.transform=transform;
       });
     };
     window.addEventListener("scroll",position,{passive:true});
@@ -121,15 +122,32 @@ export function Checkout(){
     if(stored)setDetails(stored);
     const controller=new AbortController();
     const options={signal:controller.signal};
-    Promise.all([api<Settings>("store/settings",options),api<Shipping[]>("store/shipping",options)]).then(([settings,shipping])=>{
-      setSettings(settings);setShipping(shipping);setMethod(settings.paymentMethods[0]??"cashOnDelivery");
+    const loadSettings=api<Settings>("store/settings",options).then(settings=>{
+      if(controller.signal.aborted)return;
+      setSettings(settings);setMethod(settings.paymentMethods[0]??"cashOnDelivery");
+    });
+    const loadShipping=api<Shipping[]>("store/shipping",options).then(shipping=>{
+      if(controller.signal.aborted)return;
+      setShipping(shipping);
       const regions=[...new Set(shipping.map(option=>option.governorate))];
       setDetails(previous=>({...previous,governorate:regions.includes(previous.governorate)?previous.governorate:regions.length===1?regions[0]:""}));
-    }).catch(()=>{if(!controller.signal.aborted)setError("Could not load delivery and payment options.")}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});
+    });
+    Promise.allSettled([loadSettings,loadShipping]).then(results=>{
+      if(controller.signal.aborted)return;
+      if(results.some(result=>result.status==="rejected"))setError(tr("Could not load delivery and payment options.","تعذّر تحميل خيارات التوصيل والدفع."));
+      setLoading(false);
+    });
     return()=>controller.abort();
   },[demo]);
   useEffect(()=>{
-    if(!demo&&detailsReady&&rememberDetails)storeCheckoutDetails(details);
+    if(demo||!detailsReady||!rememberDetails)return;
+    const timer=window.setTimeout(()=>storeCheckoutDetails(details),250);
+    const flush=()=>storeCheckoutDetails(details);
+    window.addEventListener("pagehide",flush);
+    return()=>{
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide",flush);
+    };
   },[demo,detailsReady,rememberDetails,details]);
   useEffect(()=>{
     if(demo||expressLoading||!ship||!governorate||!cart.lines.length)return;
@@ -247,13 +265,13 @@ export function Checkout(){
         scheduleReveal();
         expire=window.setTimeout(stop,1500);
         track("checkout_validation",{result:"invalid_input"});
-      }} onSubmit={submit}><fieldset disabled={pending||loading}>
+      }} onSubmit={submit}><fieldset disabled={pending}>
         <legend><MapPin size={21}/>{tr("Delivery details","بيانات التوصيل")}</legend>
         <div className="field-grid">
           <label>{tr("Full name","الاسم بالكامل")}<input name="name" value={details.name} onChange={e=>changeDetail("name",e.target.value)} autoComplete="name" required maxLength={120}/></label>
           <label>{tr("Mobile number","رقم الموبايل")}<input name="phone" value={details.phone} onChange={e=>changeDetail("phone",e.target.value)} type="tel" autoComplete="tel" inputMode="tel" dir="ltr" placeholder="01012345678" title={tr("Enter an Egyptian mobile number, e.g. 01012345678","أدخل رقم موبايل مصري مثل 01012345678")} required maxLength={13} pattern={"(?:01|\\+201)[0125][0-9]{8}"}/></label>
           {method==="paymob"&&<label>{tr("Email","البريد الإلكتروني")}<input name="email" value={details.email} onChange={e=>changeDetail("email",e.target.value)} type="email" autoComplete="email" required maxLength={254}/></label>}
-          <label>{tr("Governorate","المحافظة")}<select required value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip("")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select></label>
+          <label>{tr("Governorate","المحافظة")}<select required disabled={!shipping.length} value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip("")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select></label>
           <label>{tr("City / district","المدينة / المنطقة")}<input name="city" value={details.city} onChange={e=>changeDetail("city",e.target.value)} autoComplete="address-level2" required maxLength={100}/></label>
           {optionsForRegion.length===1&&<p>{name(optionsForRegion[0],lang)} · {money(optionsForRegion[0].feeMinor,lang)}</p>}
           {optionsForRegion.length>1&&<label>{tr("Delivery option","طريقة التوصيل")}<select required value={ship} onChange={e=>setShip(e.target.value)}><option value="">{tr("Choose delivery","اختر طريقة التوصيل")}</option>{optionsForRegion.map(s=><option value={s.code} key={s.code}>{name(s,lang)} · {money(s.feeMinor,lang)}</option>)}</select></label>}

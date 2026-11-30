@@ -7,7 +7,7 @@ import {track} from "@/lib/analytics";
 import {useRouter,useSearchParams} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,ArrowUpRight,Heart,Search,SlidersHorizontal} from "lucide-react";
-import {api,imageUrl,concentrations,families,formats,name,money,type Collection,type Page,type Product,type Content} from "@/lib/store";
+import {api,imageUrl,concentrations,formats,name,money,type Collection,type Page,type Product,type Content} from "@/lib/store";
 import {useStore} from "./store-context";
 import {ProductCard} from "./product";
 import {Modal} from "./shell";
@@ -77,17 +77,8 @@ export function Shop(){
   useEffect(()=>{if(result?.page.data.length)track("view_item_list",{list_id:savedOnly?"wishlist":"collection",items:result.page.data.map(p=>({item_id:p.variants[0]?.id??p.id,item_name:p.nameEn,item_category:p.family}))})},[result,savedOnly]);
   const collection=collections.find(c=>c.slug===query.get("collection"));
   const term=query.get("q")?.trim();
-  const mood=scentMoods.find(item=>item.family===query.get("family"));
   const moodSelection=quizSteps.some(step=>step.options.some(option=>option.id===query.get(step.key==='audience'?'for':step.key)));
-  const moodNavigation=!savedOnly&&!term&&!moodSelection;
   const title=query.get("sort")==="newest"?tr("New arrivals","وصل حديثًا"):savedOnly?tr("Your favourites","عطورك المفضّلة"):collection?name(collection,lang):term?tr("Search results","نتائج البحث"):tr("The fragrance collection","مجموعة SIYAG");
-  const activeFilters=filters.filter(key=>!["sort","pageNumber"].includes(key)&&!(key==="family"&&mood&&moodNavigation)&&query.has(key)).map(key=>{
-    const value=query.get(key)!;
-    const label=key==="collection"?name(collections.find(c=>c.slug===value)??{nameEn:value,nameAr:value},lang):key==="audience"?name(audienceGroups.find(g=>g.audience===value)??{nameEn:value,nameAr:value},lang):key==="family"?(mood?name(mood,lang):(families[value]?.[ar?1:0]??value)):key==="concentration"?(concentrations[value]?.[ar?1:0]??value):key==="format"?(formats[value as keyof typeof formats]?.[ar?1:0]??value):key==="sizeMl"?`${value} ${tr("ml","مل")}`:key==="inStock"?tr("In stock","متوفر"):value;
-    const step=quizSteps.find(step=>(step.key==='audience'?'for':step.key)===key);
-    const option=step?.options.find(option=>option.id===value);
-    return {key,label:option?tr(option.en,option.ar):label};
-  });
   const hasTools=!savedOnly&&catalogAvailable&&!error;
   const status=error?"error":result?.catalogEmpty?"launch":savedOnly?"wishlist":"filtered";
   const showState=error||Boolean(page&&!page.data.length);
@@ -116,11 +107,6 @@ export function Shop(){
         {hasTools&&<div className="shop-tools">
         <div><button type="button" className="filter-toggle" onClick={()=>setMobileFilters(!mobileFilters)} aria-expanded={mobileFilters}><SlidersHorizontal size={17}/>{tr("Filters","التصفية")}</button><select className="sort-control" aria-label={tr("Sort","الترتيب")} value={query.get("sort")??""} onChange={e=>change("sort",e.target.value)}><option value="">{tr("Number, low to high","الرقم تصاعديًا")}</option>{commerce.showPrices&&<><option value="price-asc">{tr("Price, low to high","السعر من الأقل")}</option><option value="price-desc">{tr("Price, high to low","السعر من الأعلى")}</option></>}</select></div>
       </div>}
-      {!savedOnly&&activeFilters.length>0&&<details className="catalog-selection" key={moodSelection?'mood':'catalog'} open={moodSelection?undefined:true}>
-        <summary>{tr('Your choices','اختياراتك')} <span>({activeFilters.length})</span></summary>
-        <nav className="active-filters" aria-label={tr("Active filters","التصفية الحالية")}>{activeFilters.map(({key,label})=><button type="button" key={key} aria-label={tr(`Remove filter: ${label}`,`إزالة التصفية: ${label}`)} onClick={()=>change(key,"")}><span>{label}</span><span aria-hidden="true">×</span></button>)}<Link href="/shop">{tr("Clear all","مسح الكل")}</Link></nav>
-      </details>}
-
       <div className={`shop-layout ${hasTools?"":"saved-layout"}`}>
         {hasTools&&<aside className="filters">{filterControls()}</aside>}
         <div className="shop-results" data-single={page?.data.length===1} aria-live="polite">

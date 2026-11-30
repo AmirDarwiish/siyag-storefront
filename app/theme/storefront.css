@@ -1583,21 +1583,33 @@ textarea {
   bottom:calc(var(--space-4) + env(safe-area-inset-bottom));
   max-width:32rem;
   margin-inline:auto;
-  padding:var(--space-3);
-  border:1px solid var(--glass-edge);
-  border-radius:var(--radius-control);
-  background:var(--glass-surface);
-  backdrop-filter:blur(var(--glass-blur));
-  box-shadow:var(--glass-shadow)}
-.checkout-submit-dock small {display:block;text-align:center}
+  color:var(--paper);
+  background:linear-gradient(105deg,var(--ink),var(--dark));
+  border:1px solid var(--olive);
+  border-radius:var(--radius-surface);
+  box-shadow:var(--glass-shadow);
+  overflow:hidden}
+.checkout-submit-dock > small {display:block;text-align:center}
 body:has(.checkout-submit-dock) {padding-bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
 body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
 #checkout-delivery :is(input,select,textarea,.form-error) {scroll-margin-block:calc(var(--store-header-offset) + var(--space-6)) var(--whatsapp-dock-clearance)}
-.checkout-submit-dock .action {
+.checkout-submit {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
   width:100%;
   min-height:56px;
-  justify-content:space-between;
-  border-radius:var(--radius-surface)}
+  padding:var(--space-4) var(--space-7);
+  color:inherit;
+  background:transparent}
+.checkout-submit:disabled {opacity:.65}
+.checkout-submit:focus-visible {outline:2px solid var(--yellow);outline-offset:-4px}
+.checkout-submit-label {display:flex;align-items:center;gap:var(--space-5);font:500 var(--type-subtitle)/1.2 var(--serif)}
+.checkout-submit-label svg {color:var(--yellow)}
+[dir=rtl] .checkout-submit-label svg {transform:scaleX(-1)}
+.checkout-submit-total {display:grid;gap:var(--space-1);text-align:end;padding-inline-start:var(--space-6);border-inline-start:1px solid var(--olive)}
+.checkout-submit-total small {color:var(--yellow);font-size:var(--type-caption)}
+.checkout-submit-total bdi {white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--type-action)}
 .checkout-page .order-summary {
   position:sticky;
   top:calc(var(--store-header-offset) + var(--space-5));
@@ -3611,25 +3623,6 @@ body {
   grid-column:auto}
 .checkout-page .checkout-form legend {
   font-size:var(--type-subtitle)}
-.checkout-submit-dock {
-  position:fixed;
-  z-index:var(--mood-bottle-layer);
-  inset-inline:var(--space-5);
-  bottom:calc(var(--space-4) + env(safe-area-inset-bottom));
-  max-width:32rem;
-  margin-inline:auto;
-  padding:var(--space-3);
-  border:1px solid var(--glass-edge);
-  border-radius:var(--radius-control);
-  background:var(--glass-surface);
-  backdrop-filter:blur(var(--glass-blur));
-  box-shadow:var(--glass-shadow)}
-.checkout-submit-dock small {display:block;text-align:center}
-body:has(.checkout-submit-dock) {padding-bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
-body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
-#checkout-delivery :is(input,select,textarea,.form-error) {scroll-margin-block:calc(var(--store-header-offset) + var(--space-6)) var(--whatsapp-dock-clearance)}
-.checkout-submit-dock .action {
-  scroll-margin-bottom:24px}
 .checkout-page {
   padding-bottom:var(--space-9);
   padding-top:var(--space-8)}

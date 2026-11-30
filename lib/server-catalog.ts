@@ -43,8 +43,11 @@ export async function catalogProduct(response:Response){
 }
 export async function cartImages(response:Response){
  if(!response.ok||response.status===204)return response;
- const [cart,images]=await Promise.all([response.json() as Promise<Cart>,loadVariantImages()]);
- return Response.json({...cart,lines:cart.lines.map(line=>({...line,image:publishedProducts.find(p=>p.variants.some(v=>v.id===line.variantId))?.images[0]||images[line.variantId]||line.image}))},{headers:{'Cache-Control':'no-store'}});
+ const cart=await response.json() as Cart;
+ const primaryImages=cart.lines.map(line=>publishedProducts.find(product=>product.variants.some(variant=>variant.id===line.variantId))?.images[0]);
+ // Numbered catalogue lines already have their approved photo. Avoid an extra content request on every cart mutation.
+ const images=primaryImages.some(image=>!image)?await loadVariantImages():{};
+ return Response.json({...cart,lines:cart.lines.map((line,index)=>({...line,image:primaryImages[index]||images[line.variantId]||line.image}))},{headers:{'Cache-Control':'no-store'}});
 }
 
 /** Published copy/media remain curated; live IDs, prices and inventory always come from commerce. */

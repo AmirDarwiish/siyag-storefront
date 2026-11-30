@@ -30,6 +30,9 @@ export function StoreProvider({children,demo}:{children:ReactNode;demo:boolean})
   const [bagNotice,setBagNotice]=useState<BagNotice|null>(null);
   const cartRef=useRef(EMPTY);
   const tokenRef=useRef("");
+  const confirmedCart=useRef(EMPTY);
+  const changes=useRef(new Map<string,{version:number;line:Cart["lines"][number]}>());
+  const changeVersion=useRef(0);
   const queue=useRef<Promise<unknown>>(Promise.resolve());
   const pendingCount=useRef(0);
   const pendingByVariant=useRef(new Map<string,number>());
@@ -46,6 +49,16 @@ export function StoreProvider({children,demo}:{children:ReactNode;demo:boolean})
     return settled;
   }
   const set=useCallback((value:Cart)=>{
+    confirmedCart.current=value;
+    const lines=value.lines.map(line=>{
+      const change=changes.current.get(line.variantId);
+      return change?{...line,quantity:change.line.quantity}:line;
+    });
+    for(const [id,change] of changes.current){
+      if(!lines.some(line=>line.variantId===id))lines.push(change.line);
+    }
+    const visible=lines.filter(line=>line.quantity>0);
+    if(changes.current.size)value={...value,lines:visible,subtotalMinor:visible.reduce((total,line)=>total+line.quantity*line.unitPriceMinor,0)};
     cartRef.current=value;
     setCart(value);
     if(demo) {
@@ -107,13 +120,21 @@ export function StoreProvider({children,demo}:{children:ReactNode;demo:boolean})
   function openBag(open:boolean){if(!commerce.purchasingEnabled)return;setBagNotice(null);if(open)track("view_cart",cartData(cartRef.current));setCartOpen(open)}
   async function update(id:string,quantity:number,product?:Product,variant?:Variant,increment=false){
     if(!commerce.purchasingEnabled)return false;
+    const previous=cartRef.current.lines.find(line=>line.variantId===id);
+    if(increment)quantity+=(previous?.quantity??0);
+    if(!Number.isInteger(quantity)||quantity<0||quantity>20){setBagNotice({kind:"error",text:tr("Maximum 20 per size.","الحد الأقصى ٢٠ قطعة للمقاس.")});return false}
+    const line=previous??(product&&variant?{variantId:id,slug:product.slug,nameEn:product.nameEn,nameAr:product.nameAr,image:variantImage(product,variant),sizeMl:variant.sizeMl,format:variant.format,quantity,unitPriceMinor:variant.priceMinor,available:variant.inStock}:undefined);
+    if(!line)return false;
+    const version=++changeVersion.current;
+    changes.current.set(id,{version,line:{...line,quantity}});
+    set(confirmedCart.current);
     return run(id,async()=>{
-    if(increment)quantity+=(cartRef.current.lines.find(l=>l.variantId===id)?.quantity??0);
-    if(quantity>20){setBagNotice({kind:"error",text:tr("Maximum 20 per size.","الحد الأقصى ٢٠ قطعة للمقاس.")});return false}
+    // Newer queued quantities replace older ones before a network request starts.
+    if(changes.current.get(id)?.version!==version)return true;
     try{
-      const previous=cartRef.current.lines.find(l=>l.variantId===id);
       if(demo){
-        const lines=cartRef.current.lines.filter(l=>l.variantId!==id);
+        changes.current.delete(id);
+        const lines=confirmedCart.current.lines.filter(l=>l.variantId!==id);
         const previous=cartRef.current.lines.find(l=>l.variantId===id);
         if(quantity>0 && previous) lines.push({...previous,quantity});
         else if(quantity>0 && product && variant) lines.push({variantId:id,slug:product.slug,nameEn:product.nameEn,nameAr:product.nameAr,image:variantImage(product,variant),sizeMl:variant.sizeMl,format:variant.format,quantity,unitPriceMinor:variant.priceMinor,available:variant.inStock});
@@ -125,15 +146,25 @@ export function StoreProvider({children,demo}:{children:ReactNode;demo:boolean})
         };
         if(!tokenRef.current) await create();
         const send=()=>api<Cart>("store/cart/lines/"+id,{method:"PUT",token:tokenRef.current,data:{quantity}});
-        try{set(await send())}catch(error){
+        try{
+          const result=await send();
+          if(changes.current.get(id)?.version===version)changes.current.delete(id);
+          set(result);
+        }catch(error){
           if(!(error instanceof ApiError)||!["cart-checked-out","not-found"].includes(error.code??""))throw error;
-          await create();set(await send());
+          await create();
+          const result=await send();
+          if(changes.current.get(id)?.version===version)changes.current.delete(id);
+          set(result);
         }
       }
       if(!product&&previous&&quantity<previous.quantity)track("remove_from_cart",{items:[{item_id:id,item_name:previous.nameEn,item_variant:String(previous.sizeMl),price:previous.unitPriceMinor/100,quantity:previous.quantity-quantity}],value:previous.unitPriceMinor*(previous.quantity-quantity)/100});
       if(product&&variant){setBagNotice({kind:"success",text:tr("Added to your bag","اتضاف لحقيبتك"),item:{image:variantImage(product,variant),title:name(product,lang),sizeMl:variant.sizeMl,quantity:quantity-(previous?.quantity??0),priceMinor:variant.priceMinor}});track("add_to_cart",itemData(product,variant,quantity-(previous?.quantity??0)))}
       return true;
-    }catch(error){setBagNotice({kind:"error",text:lang==="ar"?"تعذر تحديث الحقيبة. راجع توافر المقاس وحاول مرة أخرى.":error instanceof Error?error.message:"Could not update your bag."});return false}
+    }catch(error){
+      if(changes.current.get(id)?.version===version)changes.current.delete(id);
+      set(confirmedCart.current);
+      setBagNotice({kind:"error",text:lang==="ar"?"تعذر تحديث الحقيبة. راجع توافر المقاس وحاول مرة أخرى.":error instanceof Error?error.message:"Could not update your bag."});return false}
     });
   }
   async function buyNow(product:Product,variant:Variant,quantity:number){

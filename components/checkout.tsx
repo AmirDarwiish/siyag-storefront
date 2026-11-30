@@ -1,5 +1,6 @@
 "use client";
 
+import {Skeleton,CheckoutSkeleton} from "./skeleton";
 import {commerce} from "@/lib/commerce";
 import Link from "next/link";
 import {StoreImage} from './store-image';
@@ -15,7 +16,7 @@ import {readLocal,writeLocal} from "@/lib/browser-storage";
 import {governorates} from "@/lib/governorates";
 import {emptyCheckoutDetails,readCheckoutDetails,storeCheckoutDetails,type CheckoutDetails} from "@/lib/checkout-details";
 
-function Summary({quote,subtotal}:{quote?:Quote;subtotal:number}){
+function Summary({quote,subtotal,loading=false}:{quote?:Quote;subtotal:number;loading?:boolean}){
   const {lang,tr}=useStore();
   if(!commerce.showPrices)return null;
   return <dl className="order-totals">
@@ -23,7 +24,7 @@ function Summary({quote,subtotal}:{quote?:Quote;subtotal:number}){
     {quote&&<><div><dt>{tr("Delivery","الشحن")}</dt><dd>{money(quote.shippingMinor,lang)}</dd></div>
       {quote.discountMinor>0&&<div><dt>{tr("Discount","الخصم")}</dt><dd>− {money(quote.discountMinor,lang)}</dd></div>}
       {quote.taxMinor>0&&<div><dt>{quote.taxIncluded?tr("Tax included","ضريبة مشمولة"):tr("Tax","الضريبة")}</dt><dd>{money(quote.taxMinor,lang)}</dd></div>}</>}
-    <div><dt>{tr("Total","الإجمالي")}</dt><dd>{quote?money(quote.totalMinor,lang):tr("Pending delivery","بعد اختيار التوصيل")}</dd></div>
+    <div><dt>{tr("Total","الإجمالي")}</dt><dd>{loading?<Skeleton/>:quote?money(quote.totalMinor,lang):tr("Pending delivery","بعد اختيار التوصيل")}</dd></div>
   </dl>;
 }
 
@@ -71,6 +72,7 @@ export function Checkout(){
       window.removeEventListener("resize",position);
     };
   },[expressLoading,expressError,cart.lines.length]);
+  const cartSyncing=!express&&busy;
   const token=()=>express?expressToken.current:regularToken();
   useEffect(()=>{
     if(new URLSearchParams(location.search).get("express")!=="1"){setExpressLoading(false);return}
@@ -109,11 +111,11 @@ export function Checkout(){
   useEffect(()=>()=>stopFieldReveal.current?.(),[]);
   const quoteError=useRef<HTMLParagraphElement>(null);
   const [loading,setLoading]=useState(true);
-  const key=JSON.stringify([governorate,ship,applied,cart.lines.map(l=>[l.variantId,l.quantity])]);
+  const key=JSON.stringify([governorate,ship,applied,cart.lines.map(l=>[l.variantId,l.quantity,l.unitPriceMinor,l.available])]);
   const delivery=shipping.find(option=>option.code===ship && option.governorate===governorate);
   const activeQuote:Quote|undefined=demo
     ? delivery ? {subtotalMinor:cart.subtotalMinor,discountMinor:0,shippingMinor:delivery.feeMinor,taxMinor:0,taxIncluded:false,totalMinor:cart.subtotalMinor+delivery.feeMinor} : undefined
-    : quote?.key===key?quote.value:undefined;
+    : !cartSyncing&&quote?.key===key?quote.value:undefined;
   useEffect(()=>{
     if(demo){setLoading(false);return}
     const stored=readCheckoutDetails();
@@ -150,18 +152,19 @@ export function Checkout(){
     };
   },[demo,detailsReady,rememberDetails,details]);
   useEffect(()=>{
+    if(cartSyncing){setQuote(undefined);return}
     if(demo||expressLoading||!ship||!governorate||!cart.lines.length)return;
     const controller=new AbortController();
     setError("");
     api<Quote>("store/cart/quote",{method:"POST",token:token(),data:{shippingCode:ship,governorate,promotionCode:applied||null},signal:controller.signal})
-      .then(value=>{setQuote({key,value});track("add_shipping_info",{...cartData(cart),step:"delivery"});if(applied)track("coupon_apply",{result:"accepted"})}).catch(e=>{if(!controller.signal.aborted)setError(e.message)});
+      .then(value=>{if(controller.signal.aborted)return;setQuote({key,value});track("add_shipping_info",{...cartData(cart),step:"delivery"});if(applied)track("coupon_apply",{result:"accepted"})}).catch(e=>{if(!controller.signal.aborted)setError(e.message)});
     return()=>controller.abort();
     // The quote key includes the shipping option, coupon and cart lines.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[key,demo,expressLoading]);
+  },[key,demo,expressLoading,cartSyncing]);
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(demo||expressLoading||submitting.current||pending||!settings?.acceptOrders||cart.lines.some(line=>!line.available))return;
+    if(demo||cartSyncing||expressLoading||submitting.current||pending||!settings?.acceptOrders||cart.lines.some(line=>!line.available))return;
     if(!activeQuote){
       if(error)quoteError.current?.focus();
       else setWaitingForQuote(true);
@@ -194,7 +197,7 @@ export function Checkout(){
       } else setError(e instanceof Error?e.message:tr("Could not place your order.","تعذر تسجيل الطلب."));
     }finally{submitting.current=false;setPending(false)}
   }
-  if(expressLoading)return <main className="container utility checkout-page"><p role="status">{tr("Preparing checkout…","جاري تجهيز الطلب…")}</p></main>;
+  if(expressLoading||(!cart.lines.length&&busy))return <CheckoutSkeleton label={tr("Loading checkout","جاري تحميل الطلب")}/>;
   if(expressError)return <main className="container utility checkout-page"><h1>{tr("Checkout unavailable","تعذر تجهيز الطلب")}</h1><p role="alert">{tr("Your direct-purchase session is unavailable. Choose your fragrance again; your original bag is saved.","جلسة الشراء المباشر غير متاحة. اختار العطر تاني؛ حقيبتك الأصلية محفوظة.")}</p><Link className="action ink" href="/shop">{tr("Return to collection","العودة للتشكيلة")}</Link></main>;
   if(!cart.lines.length)return <main className="container utility checkout-page">
     <div className="checkout-empty">
@@ -271,7 +274,7 @@ export function Checkout(){
           <label>{tr("Full name","الاسم بالكامل")}<input name="name" value={details.name} onChange={e=>changeDetail("name",e.target.value)} autoComplete="name" required maxLength={120}/></label>
           <label>{tr("Mobile number","رقم الموبايل")}<input name="phone" value={details.phone} onChange={e=>changeDetail("phone",e.target.value)} type="tel" autoComplete="tel" inputMode="tel" dir="ltr" placeholder="01012345678" title={tr("Enter an Egyptian mobile number, e.g. 01012345678","أدخل رقم موبايل مصري مثل 01012345678")} required maxLength={13} pattern={"(?:01|\\+201)[0125][0-9]{8}"}/></label>
           {method==="paymob"&&<label>{tr("Email","البريد الإلكتروني")}<input name="email" value={details.email} onChange={e=>changeDetail("email",e.target.value)} type="email" autoComplete="email" required maxLength={254}/></label>}
-          <label>{tr("Governorate","المحافظة")}<select required disabled={!shipping.length} value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip("")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select></label>
+          <label>{tr("Governorate","المحافظة")}{loading&&!shipping.length?<Skeleton shape="control"/>:<select required disabled={!shipping.length} value={governorate} onChange={e=>{const next=e.target.value;changeDetail("governorate",next);setShip("")}}><option value="">{tr("Choose governorate","اختر المحافظة")}</option>{[...new Set(shipping.map(s=>s.governorate))].map(x=><option value={x} key={x}>{governorates[x]?.[ar?1:0]??x}</option>)}</select>}</label>
           <label>{tr("City / district","المدينة / المنطقة")}<input name="city" value={details.city} onChange={e=>changeDetail("city",e.target.value)} autoComplete="address-level2" required maxLength={100}/></label>
           {optionsForRegion.length===1&&<p>{name(optionsForRegion[0],lang)} · {money(optionsForRegion[0].feeMinor,lang)}</p>}
           {optionsForRegion.length>1&&<label>{tr("Delivery option","طريقة التوصيل")}<select required value={ship} onChange={e=>setShip(e.target.value)}><option value="">{tr("Choose delivery","اختر طريقة التوصيل")}</option>{optionsForRegion.map(s=><option value={s.code} key={s.code}>{name(s,lang)} · {money(s.feeMinor,lang)}</option>)}</select></label>}
@@ -293,6 +296,7 @@ export function Checkout(){
         </label>}
         <div className="payment-options" role="group" aria-label={tr("Payment method","طريقة الدفع")}>
           <h2>{tr("Payment method","طريقة الدفع")}</h2>
+          {!settings&&loading&&<Skeleton shape="control"/>}
           {(settings?.paymentMethods??[]).map(value=><label key={value} className="payment-choice" data-selected={method===value}>
             {value==="paymob"?<CreditCard size={19}/>:<Banknote size={19}/>}
             <span>{value==="paymob"?tr("Pay online with Paymob","ادفع أونلاين عبر Paymob"):tr("Cash on delivery","الدفع عند الاستلام")}</span>
@@ -311,12 +315,12 @@ export function Checkout(){
         {!demo&&<form className="promo" onSubmit={e=>{e.preventDefault();setApplied(promotion.trim())}}><input autoComplete="off" value={promotion} onChange={e=>setPromotion(e.target.value)} maxLength={100} placeholder={tr("Promo code","كود الخصم")} aria-label={tr("Promo code","كود الخصم")}/><button type="submit" disabled={pending||(!promotion.trim()&&!applied)}>{tr("Apply","تطبيق")}</button></form>}
         {applied&&!ship&&<p role="status">{tr("Choose delivery to check your code.","اختر التوصيل عشان نراجع كود الخصم.")}</p>}
         {applied&&<button className="text-link" type="button" onClick={()=>{setApplied("");setPromotion("")}}>{tr("Remove promo code","إزالة كود الخصم")}</button>}
-        <Summary quote={activeQuote} subtotal={cart.subtotalMinor}/>
+        <Summary quote={activeQuote} subtotal={cart.subtotalMinor} loading={!error&&Boolean(ship&&governorate&&!activeQuote)}/>
       </aside>
     </div>
     <div ref={submitDock} className="checkout-submit-dock">
       {waitingForQuote&&!activeQuote&&!error&&ship&&<small role="status">{tr("Updating your total…","جاري تحديث الإجمالي…")}</small>}
-      <button type="submit" form="checkout-delivery" className="checkout-submit" disabled={demo||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>
+      <button type="submit" form="checkout-delivery" className="checkout-submit" disabled={demo||cartSyncing||loading||!shipping.length||!settings?.paymentMethods.length||pending||!settings?.acceptOrders||cart.lines.some(l=>!l.available)}>
         <span className="checkout-submit-label">{pending?tr("Placing your order…","جاري تسجيل الطلب…"):tr("Place order","تأكيد الطلب")}<ArrowUpRight size={17} aria-hidden="true"/></span>
         {activeQuote&&<span className="checkout-submit-total"><small>{tr("Total","الإجمالي")}</small><bdi>{money(activeQuote.totalMinor,lang)}</bdi></span>}
       </button>

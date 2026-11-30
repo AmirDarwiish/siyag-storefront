@@ -1,7 +1,7 @@
 import {commerce,isPurchasePath} from "@/lib/commerce";
 import {publishedProduct,publishedCollections} from "@/lib/published-catalog";
 import {catalogPage,catalogProduct,cartImages} from "@/lib/server-catalog";
-import { requestStore,loadProduct } from "@/lib/server-store";
+import { requestStore,loadProduct,checkoutOptionsResponse } from "@/lib/server-store";
 
 const readPaths=/^store\/(products(?:\/[a-z0-9-]+)?|collections(?:\/[a-z0-9-]+)?|content(?:\/[a-z0-9-]+)?|settings|shipping|cart)$/;
 const postPaths=/^store\/(events|fragrance-requests|carts|cart\/quote|orders(?:\/track|\/payment\/paymob)?)$/;
@@ -57,7 +57,9 @@ async function proxy(request:Request, {params}:{params:Promise<{path:string[]}>}
       if(json.length>16384)return Response.json({detail:"Request too large."},{status:413});
       if(json){body=json;headers.set("Content-Type","application/json");}
     }
-    const response=await requestStore(media?"/"+path:"/api/v1/"+path,incoming.search,{method,headers,body:body||undefined});
+    const response=method==="GET"&&!incoming.search&&["store/settings","store/shipping"].includes(path)
+      ? await checkoutOptionsResponse(path.split("/")[1])
+      : await requestStore(media?"/"+path:"/api/v1/"+path,incoming.search,{method,headers,body:body||undefined});
     if(method==="GET"&&path==="store/content"&&response.ok){
       const rows=await response.json() as {slug:string;imageUrl?:string;actionUrl?:string}[];
       return Response.json(rows.filter(row=>!row.imageUrl?.includes('discovery')&&!row.actionUrl?.includes('decant')&&!row.actionUrl?.includes('discovery')&&(!row.actionUrl?.startsWith('/products/')||!!publishedProduct(row.actionUrl.split('/').at(-1)!))),{headers:{"Cache-Control":"no-store"}});

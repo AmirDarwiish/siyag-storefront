@@ -2074,7 +2074,8 @@ body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(
   border-radius:var(--commerce-radius);
   background:var(--commerce-glass-surface);
   box-shadow:var(--commerce-shadow);
-  backdrop-filter:blur(var(--commerce-blur))}
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none}
 .checkout-page .checkout-form fieldset {
   gap:var(--space-8)}
 .checkout-page .field-grid {

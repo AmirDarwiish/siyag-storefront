@@ -6,7 +6,7 @@ import Link from "next/link";
 import {track} from "@/lib/analytics";
 import {useRouter,useSearchParams} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
-import {ArrowLeft,ArrowRight,ArrowUpRight,Heart,Search,SlidersHorizontal} from "lucide-react";
+import {ArrowUpRight,Heart,Search,SlidersHorizontal} from "lucide-react";
 import {api,imageUrl,concentrations,formats,name,money,type Collection,type Page,type Product,type Content} from "@/lib/store";
 import {useStore} from "./store-context";
 import {ProductCard} from "./product";
@@ -19,7 +19,7 @@ import {scentMoods} from "@/lib/scent-moods";
 import {quizSteps} from '@/lib/fragrance-journeys';
 
 type MoodPage = Page<Product>&{moodFallback?:boolean};
-type CatalogResult = {page: MoodPage; catalogEmpty: boolean};
+type CatalogResult = {page: MoodPage; catalogEmpty: boolean; batch: Product[]; queryString: string};
 const filters=["q","collection","audience","family","concentration","format","sizeMl","inStock","sort","pageNumber","mood","occasion","note","for"] as const;
 
 export function Shop(){
@@ -36,11 +36,14 @@ export function Shop(){
   },[queryString]);
   useEffect(()=>{if(queryString==="format=decant")router.replace("/shop?collection=discovery",{scroll:false})},[queryString,router]);
   const savedOnly=query.get("saved")==="1";
-  const savedKey=saved.join("|");
+  const savedKey=savedOnly?saved.join("|"):"";
   const [result,setResult]=useState<CatalogResult>();
   const [catalogAvailable,setCatalogAvailable]=useState(false);
   const [retry,setRetry]=useState(0);
-  const page=result?.page;
+  const page=result?.queryString===queryString?result.page:undefined;
+  const moreButton=useRef<HTMLButtonElement>(null);
+  const loadMore=useRef<(()=>void)|null>(null);
+  const [moreStatus,setMoreStatus]=useState<"ready"|"loading"|"error">("ready");
   const [banner,setBanner]=useState<Content>();
   const [collections,setCollections]=useState<Collection[]>([]);
   const [error,setError]=useState(false);
@@ -57,9 +60,9 @@ export function Shop(){
     if(!commerce.showPrices)current.delete("maxPriceMinor");
     const data=new URLSearchParams({pageSize:"12"});
     for(const key of filters){const value=current.get(key);if(value)data.set(key,value)}
-    setResult(undefined);setError(false);
+    setResult(undefined);setError(false);setMoreStatus("ready");
     const options={signal:controller.signal};
-    const request=current.get("saved")==="1"
+    const request:Promise<MoodPage>=current.get("saved")==="1"
       ? Promise.allSettled(savedKey.split("|").filter(Boolean).map(slug=>api<Product>("store/products/"+encodeURIComponent(slug),options))).then(items=>{
         if(items.some(x=>x.status==="rejected"&&(!("status" in Object(x.reason))||x.reason.status!==404))) throw new Error("Wishlist unavailable");
         const data=items.flatMap(result=>result.status==="fulfilled"?[result.value]:[]);
@@ -70,11 +73,53 @@ export function Shop(){
       const narrowed=filters.some(key=>key!=="sort"&&current.has(key));
       const catalogEmpty=!savedOnly&&page.totalCount===0&&(!narrowed||
         (await api<Page<Product>>("store/products?pageSize=1",options)).totalCount===0);
-      if(!controller.signal.aborted){setResult({page,catalogEmpty});if(!savedOnly)setCatalogAvailable(!catalogEmpty)}
+      if(controller.signal.aborted)return;
+      setResult({page,catalogEmpty,batch:page.data,queryString});
+      if(savedOnly)return;
+      setCatalogAvailable(!catalogEmpty);
+      let lastPage=page;
+      let pending=false;
+      const seen=new Set(page.data.map(product=>product.id));
+      loadMore.current=async ()=>{
+        if(pending||controller.signal.aborted||lastPage.pageNumber>=lastPage.totalPages)return;
+        pending=true;
+        setMoreStatus("loading");
+        const number=lastPage.pageNumber+1;
+        data.set("pageNumber",String(number));
+        try{
+          const next=await api<MoodPage>("store/products?"+data,options);
+          if(controller.signal.aborted)return;
+          if(next.pageNumber!==number)throw new Error("Unexpected catalog page");
+          const batch=next.data.filter(product=>{
+            if(seen.has(product.id))return false;
+            seen.add(product.id);
+            return true;
+          });
+          lastPage={...next,moodFallback:page.moodFallback,data:[...lastPage.data,...batch]};
+          setResult({page:lastPage,catalogEmpty,batch,queryString});
+          setMoreStatus("ready");
+        }catch{
+          if(!controller.signal.aborted)setMoreStatus("error");
+        }finally{pending=false}
+      };
     }).catch(()=>{if(!controller.signal.aborted)setError(true)});
-    return()=>controller.abort();
+    return()=>{controller.abort();loadMore.current=null};
   },[queryString,savedKey,savedOnly,retry]);
-  useEffect(()=>{if(result?.page.data.length)track("view_item_list",{list_id:savedOnly?"wishlist":"collection",items:result.page.data.map(p=>({item_id:p.variants[0]?.id??p.id,item_name:p.nameEn,item_category:p.family}))})},[result,savedOnly]);
+  useEffect(()=>{if(result?.batch.length)track("view_item_list",{list_id:savedOnly?"wishlist":"collection",items:result.batch.map(p=>({item_id:p.variants[0]?.id??p.id,item_name:p.nameEn,item_category:p.family}))})},[result,savedOnly]);
+  const hasMore=Boolean(page&&page.pageNumber<page.totalPages&&!savedOnly);
+  useEffect(()=>{
+    const button=moreButton.current;
+    if(!hasMore||!button||moreStatus!=="ready"||!("IntersectionObserver" in window))return;
+    let nearEnd=false;
+    const requestIfNear=()=>{if(nearEnd&&window.scrollY>0)loadMore.current?.()};
+    const observer=new IntersectionObserver(([entry])=>{
+      nearEnd=entry.isIntersecting;
+      requestIfNear();
+    },{rootMargin:"0px 0px 160px 0px"});
+    observer.observe(button);
+    window.addEventListener("scroll",requestIfNear,{passive:true,once:true});
+    return()=>{observer.disconnect();window.removeEventListener("scroll",requestIfNear)};
+  },[hasMore,moreStatus,queryString,page?.pageNumber]);
   const collection=collections.find(c=>c.slug===query.get("collection"));
   const term=query.get("q")?.trim();
   const moodSelection=quizSteps.some(step=>step.options.some(option=>option.id===query.get(step.key==='audience'?'for':step.key)));
@@ -119,7 +164,9 @@ export function Shop(){
           {showState?<CatalogNotice status={status} onRetry={()=>setRetry(value=>value+1)}/>:!page?
             <div className="product-grid" aria-busy="true">{[1,2,3].map(x=><div className="skeleton" key={x}/>)}</div>:
             <div className="product-grid">{page.data.map(item=>{const p=query.get("collection")==="discovery"?discoveryProduct(item):item;return <ProductCard key={p.id+queryString} product={p} preferred={p.variants.find(v=>(!query.get("format")||v.format===query.get("format"))&&(!query.get("sizeMl")||v.sizeMl===Number(query.get("sizeMl")))&&v.inStock)?.id}/>})}</div>}
-          {page&&page.totalPages>1&&<div className="pagination"><button type="button" aria-label={tr("Previous page","الصفحة السابقة")} disabled={page.pageNumber<=1} onClick={()=>change("pageNumber",String(page.pageNumber-1))}><ArrowLeft size={17}/></button><span>{page.pageNumber} / {page.totalPages}</span><button type="button" aria-label={tr("Next page","الصفحة التالية")} disabled={page.pageNumber>=page.totalPages} onClick={()=>change("pageNumber",String(page.pageNumber+1))}><ArrowRight size={17}/></button></div>}
+          {hasMore&&<button ref={moreButton} className="text-link" type="button" disabled={moreStatus==="loading"} onClick={()=>loadMore.current?.()}>
+            {moreStatus==="loading"?tr("Loading fragrances…","بنحمّل العطور…"):moreStatus==="error"?tr("Try loading more again","حاول تحميل باقي العطور تاني"):tr("Load more fragrances","عرض عطور أكتر")}
+          </button>}
         </div>
       </div>
     </div>

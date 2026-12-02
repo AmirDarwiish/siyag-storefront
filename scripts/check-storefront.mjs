@@ -90,8 +90,8 @@ assert.equal(storefrontProduct(makeProduct('sample-only',true,'woody','sample'))
 console.log('Public catalog visibility checks passed: discovery sizes hidden without mutating inventory.');
 
 const {publishedProducts,publishedProduct,publishedPage,publishedCollections}=await source('lib/published-catalog.ts');
-assert.deepEqual(publishedProducts.map(p=>p.slug),Array.from({length:21},(_,i)=>'siyag-'+(i+1)));
-const pricePairs=[[450, 800], [290, 520], [380, 650], [460, 820], [380, 630], [650, 1000], [350, 600], [390, 670], [420, 750], [450, 800], [380, 650], [400, 720], [380, 650], [400, 720], [400, 720], [420, 750], [450, 800], [420, 750], [380, 650], [380, 650], [350, 600]];
+assert.deepEqual(publishedProducts.map(p=>p.slug),Array.from({length:22},(_,i)=>'siyag-'+(i+1)));
+const pricePairs=[[450, 800], [290, 520], [380, 650], [460, 820], [380, 630], [650, 1000], [350, 600], [390, 670], [420, 750], [450, 800], [380, 650], [400, 720], [380, 650], [400, 720], [400, 720], [420, 750], [450, 800], [420, 750], [380, 650], [380, 650], [350, 600], [650, 1100]];
 for(const [i,p] of publishedProducts.entries()){
  assert.deepEqual(p.variants.map(v=>v.sizeMl),[30,50]);
  assert.deepEqual(p.variants.map(v=>v.priceMinor),pricePairs[i].map(price=>price*100));
@@ -99,17 +99,17 @@ for(const [i,p] of publishedProducts.entries()){
  assert(p.images.every(src=>!src.includes('preview')));
  assert(p.descriptionEn&&p.descriptionAr&&['men','women','unisex'].includes(p.audience));
 }
-assert.equal(new Set(publishedProducts.flatMap(p=>p.variants.map(v=>v.id))).size,42);
+assert.equal(new Set(publishedProducts.flatMap(p=>p.variants.map(v=>v.id))).size,44);
 for(const slug of ['noir','musk','oud','amber-wood-preview'])assert.equal(publishedProduct(slug),null);
 assert.equal(publishedPage(new URLSearchParams('q=ناكسوس')).data[0].slug,'siyag-7');
 assert.equal(publishedPage(new URLSearchParams('q=ديسيشن')).data[0].slug,'siyag-6');
 assert.equal(publishedPage(new URLSearchParams('q=Patchouli Musc')).data[0].slug,'siyag-13');
 assert.equal(publishedPage(new URLSearchParams('sizeMl=100')).totalCount,0);
-assert.equal(publishedPage(new URLSearchParams('sizeMl=30')).totalCount,21);
+assert.equal(publishedPage(new URLSearchParams('sizeMl=30')).totalCount,22);
 assert.equal(publishedPage(new URLSearchParams('inStock=true')).totalCount,0);
 assert.equal(publishedPage(new URLSearchParams('sort=price-asc')).data[0].slug,'siyag-2');
 assert.equal(publishedPage(new URLSearchParams('sort=price-desc')).data[0].slug,'siyag-6');
-assert.equal(publishedPage(new URLSearchParams('sizeMl=50&minPriceMinor=100000')).totalCount,1);
+assert.equal(publishedPage(new URLSearchParams('sizeMl=50&minPriceMinor=100000')).totalCount,2);
 assert.equal(publishedPage(new URLSearchParams('pageSize=2&pageNumber=2')).data.length,2);
 assert.equal(publishedPage(new URLSearchParams('collection=discovery')).totalCount,0);
 assert.deepEqual(publishedCollections.map(c=>c.slug),['signature','bestsellers']);
@@ -123,7 +123,7 @@ assert.equal(publishedProduct('siyag-7').inspiration.nameEn,'Xerjoff Naxos');
 assert.equal(publishedProduct('siyag-13').inspiration.nameEn,'Narciso Rodriguez Patchouli Musc');
 assert.equal(publishedProduct('siyag-19').inspiration,undefined,'Satsuma is a SIYAG creation');
 assert.equal(publishedProduct('siyag-7').variants[1].id,'8c97091c-5dd5-40fd-b84a-674ec8924d0c','retain the actual existing Naxos variant ID');
-console.log('Approved catalogue checks passed: all 21 sequential products, all 42 owner prices, gender, search, price sorting and purchasing enabled.');
+console.log('Approved catalogue checks passed: all 22 sequential products, all 44 owner prices, gender, search, price sorting and purchasing enabled.');
 
 const {nextImageAttempt,imagePlaceholderSource}=await source('lib/store-images.ts');
 assert.deepEqual(storeImageSource('/media/'+'a'.repeat(64)+'.webp'),{src:'/api/siyag/media/'+'a'.repeat(64)+'.webp',optimize:true});
@@ -154,10 +154,10 @@ assert(mergeCatalogInventory(publishedProducts,[]).every(p=>p.variants.every(v=>
 assert(mergeCatalogInventory(publishedProducts,[{...liveNaxos,slug:'siyag-8',nameEn:'SIYAG 8'}]).every(p=>p.variants.every(v=>!v.inStock)),'stale Naxos numbering cannot be sold under the corrected number');
 console.log('Commerce inventory checks passed: actual IDs and prices, size-specific availability, missing API data and legacy renumbering protection.');
 
-const customerOrder=["Emporio Armani Stronger With You Intensely", "Arabian Oud Feeling Inn Black", "Nishane Ani", "BLEU DE CHANEL Eau de Parfum", "Parfums de Marly Althaïr", "Amouage Decision", "Xerjoff Naxos", "Louis Vuitton Stellar Times", "Clive Christian Blonde Amber", "Amouage Epic Man", "Matière Première Vanilla Powder Extrait de Parfum", "Amouage Outlands", "Narciso Rodriguez Patchouli Musc", "Nishane Hacivat", "Yves Saint Laurent Y Eau de Parfum", "OMANLUXURY Caden", "Tom Ford Tobacco Vanille", "Xerjoff Erba Pura", "SIYAG Satsuma", "Arabian Oud Amiri", "Valentino Uomo Born in Roma Intense"];
+const customerOrder=["Emporio Armani Stronger With You Intensely", "Arabian Oud Feeling Inn Black", "Nishane Ani", "BLEU DE CHANEL Eau de Parfum", "Parfums de Marly Althaïr", "Amouage Decision", "Xerjoff Naxos", "Louis Vuitton Stellar Times", "Clive Christian Blonde Amber", "Amouage Epic Man", "Matière Première Vanilla Powder Extrait de Parfum", "Amouage Outlands", "Narciso Rodriguez Patchouli Musc", "Nishane Hacivat", "Yves Saint Laurent Y Eau de Parfum", "OMANLUXURY Caden", "Tom Ford Tobacco Vanille", "Xerjoff Erba Pura", "SIYAG Satsuma", "Arabian Oud Amiri", "Valentino Uomo Born in Roma Intense", "Arabian Oud Al Fareed"];
 assert.deepEqual(publishedProducts.map(p=>p.inspiration?.nameEn??"SIYAG Satsuma"),customerOrder,"exact sequential fragrance mapping from the customer, including the duplicated original number 4");
 assert.deepEqual(publishedPage(new URLSearchParams("pageSize=100"),[...publishedProducts].reverse()).data.map(p=>p.slug),publishedProducts.map(p=>p.slug),"default customer order survives shuffled API results");
-console.log("Customer sequence confirmed for all 21 source fragrances.");
+console.log("Customer sequence confirmed for all 22 source fragrances.");
 
 for(const product of publishedProducts.filter(p=>p.inspiration?.imageUrl)){
  const file=readFileSync('public'+product.inspiration.imageUrl);
@@ -190,7 +190,7 @@ const {homeSections,sectionProducts,giftSelections}=await source('lib/home-catal
 assert.deepEqual(homeSections.map(s=>s.key),['fragrances','bestsellers']);
 assert.deepEqual(sectionProducts(publishedProducts,'bestsellers').map(p=>p.slug),['siyag-1','siyag-3','siyag-6','siyag-7']);
 assert.equal(publishedPage(new URLSearchParams('collection=bestsellers')).totalCount,4);
-for(const selection of giftSelections){assert.equal(selection.slugs.length,4);assert(selection.slugs.every(slug=>publishedProduct(slug).variants.some(v=>v.sizeMl===selection.sizeMl)));assert.equal(publishedPage(new URLSearchParams(selection.href.split('?')[1])).totalCount,21)}
+for(const selection of giftSelections){assert.equal(selection.slugs.length,4);assert(selection.slugs.every(slug=>publishedProduct(slug).variants.some(v=>v.sizeMl===selection.sizeMl)));assert.equal(publishedPage(new URLSearchParams(selection.href.split('?')[1])).totalCount,22)}
 console.log('Homepage merchandising checks passed: full collection then best sellers, 30/50 ml gift selection links, four real fragrances per visual, and audience filters retained.');
 
 const journeys=await source('lib/fragrance-journeys.ts');
@@ -235,3 +235,8 @@ assert.deepEqual(journeys.closestMoodProducts(onlyOneAvailable,cozyAnswers).map(
 assert(journeys.closestMoodProducts(catalogueForQuiz,{note:'leather'}).length>0,'partial mood choices retain alternatives');
 assert.deepEqual(journeys.closestMoodProducts([],impossibleMood),[],'an empty catalogue never invents products');
 console.log('Mood alternatives checks passed: no exact match, audience, live stock, partial answers and empty catalogue.');
+
+assert.equal(publishedPage(new URLSearchParams('q=الفريد')).data[0].slug,'siyag-22');
+assert.deepEqual(publishedProduct('siyag-22').variants.map(v=>v.priceMinor),[65000,110000]);
+
+assert.equal(publishedPage(new URLSearchParams('sort=price-desc&sizeMl=50')).data[0].slug,'siyag-22');

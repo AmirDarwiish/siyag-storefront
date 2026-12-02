@@ -1,5 +1,5 @@
 import type {Collection,Product,Page} from './store';
-/** Owner-approved 21-fragrance catalogue. Prices are EGP minor units; inventory comes from the API. */
+/** Owner-approved 22-fragrance catalogue. Prices are EGP minor units; inventory comes from the API. */
 export const publishedProducts:Product[]=[
   {
     "id": "f0f4eec4-4e7c-5edb-8423-c59686f2a7d8",
@@ -1375,7 +1375,74 @@ export const publishedProducts:Product[]=[
       "descriptionEn": "An expressive lavender-led scent with a clean, freshly showered feeling. Smooth and polished, with a vibrant aromatic presence."
     },
     "notesImageUrl": "/brand/numbered/siyag-21-studio-v2.webp"
-  }
+  },
+{
+  "id": "10882053-be49-5f62-ae27-981e79608a3b",
+  "slug": "siyag-22",
+  "nameEn": "SIYAG 22",
+  "nameAr": "SIYAG 22",
+  "descriptionEn": "Pink pepper and bergamot open a refined oud fragrance with geranium, violet and ambergris. Patchouli adds depth before soft musk and vanilla round out the warm woody base.",
+  "descriptionAr": "فلفل وردي وبرغموت في افتتاحية مضيئة، بعدها إبرة الراعي والبنفسج والعنبر الرمادي. الباتشولي بيضيف عمق، والمسك والفانيليا بيلطّفوا قاعدة العود الدافئة.",
+  "brand": "SIYAG",
+  "family": "woody",
+  "concentration": "parfum",
+  "audience": "men",
+  "topNotes": [
+    "Pink Pepper | فلفل وردي",
+    "Bergamot | برغموت",
+    "Geranium | إبرة الراعي"
+  ],
+  "heartNotes": [
+    "Ambergris | عنبر رمادي",
+    "Patchouli | باتشولي",
+    "Violet | بنفسج"
+  ],
+  "baseNotes": [
+    "Musk | مسك",
+    "Agarwood (Oud) | عود",
+    "Vanilla | فانيليا"
+  ],
+  "images": [
+    "/brand/numbered/siyag-22-studio.webp",
+    "/brand/numbered/siyag-22-photo.webp"
+  ],
+  "featured": false,
+  "collections": [
+    "signature"
+  ],
+  "inspiration": {
+    "nameEn": "Arabian Oud Al Fareed",
+    "nameAr": "العربية للعود الفريد",
+    "descriptionEn": "Inspired by Al Fareed by Arabian Oud.",
+    "descriptionAr": "مستوحى من عطر الفريد من العربية للعود.",
+    "imageUrl": "/brand/inspiration/al-fareed-3d.webp"
+  },
+  "variants": [
+    {
+      "id": "d94646bf-dd2a-5d3c-8113-b089727ffb2e",
+      "sku": "SIYAG-22-30-FULLBOTTLE",
+      "sizeMl": 30,
+      "format": "fullBottle",
+      "priceMinor": 65000,
+      "compareAtMinor": null,
+      "inStock": false
+    },
+    {
+      "id": "54213b0c-2967-5c79-bc51-163b816b7819",
+      "sku": "SIYAG-22-50-FULLBOTTLE",
+      "sizeMl": 50,
+      "format": "fullBottle",
+      "priceMinor": 110000,
+      "compareAtMinor": null,
+      "inStock": false
+    }
+  ],
+  "seo": {
+    "titleEn": "SIYAG 22 · Al Fareed",
+    "descriptionEn": "SIYAG 22, inspired by Arabian Oud Al Fareed. Pink pepper, bergamot, violet, musk and oud."
+  },
+  "notesImageUrl": "/brand/numbered/siyag-22-studio.webp"
+}
 ];
 export const publishedCollections:Collection[]=[
   {

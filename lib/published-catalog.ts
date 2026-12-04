@@ -853,7 +853,7 @@ export const publishedProducts:Product[]=[
         "sku": "SIYAG-13-30-FULLBOTTLE",
         "sizeMl": 30,
         "format": "fullBottle",
-        "priceMinor": 50000,
+        "priceMinor": 35000,
         "compareAtMinor": null,
         "inStock": false
       },
@@ -862,7 +862,7 @@ export const publishedProducts:Product[]=[
         "sku": "SIYAG-13-50-FULLBOTTLE",
         "sizeMl": 50,
         "format": "fullBottle",
-        "priceMinor": 70000,
+        "priceMinor": 60000,
         "compareAtMinor": null,
         "inStock": false
       }

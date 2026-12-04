@@ -1,5 +1,5 @@
 import type {Collection,Product,Page} from './store';
-/** Owner-approved 22-fragrance catalogue. Prices are EGP minor units; inventory comes from the API. */
+/** Owner-approved 23-fragrance catalogue. Prices are EGP minor units; inventory comes from the API. */
 export const publishedProducts:Product[]=[
   {
     "id": "f0f4eec4-4e7c-5edb-8423-c59686f2a7d8",
@@ -808,30 +808,32 @@ export const publishedProducts:Product[]=[
     "notesImageUrl": "/brand/numbered/siyag-12-studio.webp"
   },
   {
-    "id": "ed22818f-0e2e-5a5e-83d0-c1e6328b2a48",
+    "id": "10d73146-a06c-5fd9-950e-e7044752a254",
     "slug": "siyag-13",
     "nameEn": "SIYAG 13",
     "nameAr": "SIYAG 13",
-    "descriptionEn": "A warm flash of spice gives way to white flowers and soft musk. Indonesian patchouli brings an earthy depth, softened by vanilla and woods.",
-    "descriptionAr": "بداية دافية من التوابل، بعدها زهور بيضا ومسك ناعم. أوراق الباتشولي الإندونيسي بتدي العطر عمق ترابي، والفانيليا والأخشاب بتنعّم أثره.",
+    "descriptionEn": "A soft powdery floral opening of jasmine, Bulgarian rose and orange blossom leads into a heart of musk. Coumarin, cedar, vetiver and patchouli create a smooth, woody drydown.",
+    "descriptionAr": "افتتاحية زهرية بودرية ناعمة من الياسمين والورد البلغاري وزهر البرتقال، بقلب من المسك وقاعدة ناعمة من الكومارين وخشب الأرز ونجيل الهند والباتشولي.",
     "brand": "SIYAG",
     "family": "floral",
     "concentration": "parfum",
     "audience": "women",
     "topNotes": [
-      "Spices | توابل"
+      "Jasmine | ياسمين",
+      "Bulgarian Rose | ورد بلغاري",
+      "Orange Blossom | زهر البرتقال"
     ],
     "heartNotes": [
-      "White Flowers | زهور بيضاء",
       "Musk | مسك"
     ],
     "baseNotes": [
-      "Indonesian Patchouli Leaf | أوراق الباتشولي الإندونيسي",
-      "Vanilla | فانيليا",
-      "Woody Notes | نوتات خشبية"
+      "Coumarin | كومارين",
+      "Cedar | خشب الأرز",
+      "Vetiver | نجيل الهند",
+      "Patchouli | باتشولي"
     ],
     "images": [
-      "/brand/numbered/siyag-13-studio.webp",
+      "/brand/numbered/siyag-13-poudree-studio.webp",
       "/brand/numbered/siyag-13-photo-v2.webp"
     ],
     "featured": false,
@@ -839,37 +841,37 @@ export const publishedProducts:Product[]=[
       "signature"
     ],
     "inspiration": {
-      "nameEn": "Narciso Rodriguez Patchouli Musc",
-      "nameAr": "نارسيسو رودريغز باتشولي مسك",
-      "descriptionEn": "Inspired by Narciso Rodriguez Patchouli Musc.",
-      "descriptionAr": "مستوحى من نارسيسو رودريغز باتشولي مسك.",
-      "imageUrl": "/brand/inspiration/patchouli-musc.webp"
+      "nameEn": "Narciso Rodriguez Narciso Poudrée",
+      "nameAr": "نارسيسو رودريغز نارسيسو بودريه",
+      "descriptionEn": "Inspired by Narciso Poudrée by Narciso Rodriguez.",
+      "descriptionAr": "مستوحى من نارسيسو بودريه من نارسيسو رودريغز.",
+      "imageUrl": "/brand/inspiration/narciso-poudree-3d.webp"
     },
     "variants": [
       {
-        "id": "ef303b30-f333-5da5-8ced-0efd7215ba3f",
+        "id": "01155519-a5e4-5bf2-9ee2-591dbfbceba0",
         "sku": "SIYAG-13-30-FULLBOTTLE",
         "sizeMl": 30,
         "format": "fullBottle",
-        "priceMinor": 38000,
+        "priceMinor": 50000,
         "compareAtMinor": null,
         "inStock": false
       },
       {
-        "id": "bcda51f7-8626-537d-8faa-0fd739619788",
+        "id": "4b53ef94-38a9-52e4-b75d-50d61763f194",
         "sku": "SIYAG-13-50-FULLBOTTLE",
         "sizeMl": 50,
         "format": "fullBottle",
-        "priceMinor": 65000,
+        "priceMinor": 70000,
         "compareAtMinor": null,
         "inStock": false
       }
     ],
     "seo": {
-      "titleEn": "SIYAG 13",
-      "descriptionEn": "A warm flash of spice gives way to white flowers and soft musk. Indonesian patchouli brings an earthy depth, softened by vanilla and woods."
+      "titleEn": "SIYAG 13 · Narciso Poudrée",
+      "descriptionEn": "A soft powdery floral opening of jasmine, Bulgarian rose and orange blossom leads into a heart of musk. Coumarin, cedar, vetiver and patchouli create a smooth, woody drydown."
     },
-    "notesImageUrl": "/brand/numbered/siyag-13-studio.webp"
+    "notesImageUrl": "/brand/numbered/siyag-13-poudree-studio.webp"
   },
   {
     "id": "1e0070e0-db0d-5409-a777-ee226a522566",
@@ -1376,73 +1378,137 @@ export const publishedProducts:Product[]=[
     },
     "notesImageUrl": "/brand/numbered/siyag-21-studio-v2.webp"
   },
-{
-  "id": "10882053-be49-5f62-ae27-981e79608a3b",
-  "slug": "siyag-22",
-  "nameEn": "SIYAG 22",
-  "nameAr": "SIYAG 22",
-  "descriptionEn": "Pink pepper and bergamot open a refined oud fragrance with geranium, violet and ambergris. Patchouli adds depth before soft musk and vanilla round out the warm woody base.",
-  "descriptionAr": "فلفل وردي وبرغموت في افتتاحية مضيئة، بعدها إبرة الراعي والبنفسج والعنبر الرمادي. الباتشولي بيضيف عمق، والمسك والفانيليا بيلطّفوا قاعدة العود الدافئة.",
-  "brand": "SIYAG",
-  "family": "woody",
-  "concentration": "parfum",
-  "audience": "men",
-  "topNotes": [
-    "Pink Pepper | فلفل وردي",
-    "Bergamot | برغموت",
-    "Geranium | إبرة الراعي"
-  ],
-  "heartNotes": [
-    "Ambergris | عنبر رمادي",
-    "Patchouli | باتشولي",
-    "Violet | بنفسج"
-  ],
-  "baseNotes": [
-    "Musk | مسك",
-    "Agarwood (Oud) | عود",
-    "Vanilla | فانيليا"
-  ],
-  "images": [
-    "/brand/numbered/siyag-22-studio.webp",
-    "/brand/numbered/siyag-22-photo.webp"
-  ],
-  "featured": false,
-  "collections": [
-    "signature"
-  ],
-  "inspiration": {
-    "nameEn": "Arabian Oud Al Fareed",
-    "nameAr": "العربية للعود الفريد",
-    "descriptionEn": "Inspired by Al Fareed by Arabian Oud.",
-    "descriptionAr": "مستوحى من عطر الفريد من العربية للعود.",
-    "imageUrl": "/brand/inspiration/al-fareed-3d.webp"
-  },
-  "variants": [
-    {
-      "id": "d94646bf-dd2a-5d3c-8113-b089727ffb2e",
-      "sku": "SIYAG-22-30-FULLBOTTLE",
-      "sizeMl": 30,
-      "format": "fullBottle",
-      "priceMinor": 65000,
-      "compareAtMinor": null,
-      "inStock": false
+  {
+    "id": "10882053-be49-5f62-ae27-981e79608a3b",
+    "slug": "siyag-22",
+    "nameEn": "SIYAG 22",
+    "nameAr": "SIYAG 22",
+    "descriptionEn": "Pink pepper and bergamot open a refined oud fragrance with geranium, violet and ambergris. Patchouli adds depth before soft musk and vanilla round out the warm woody base.",
+    "descriptionAr": "فلفل وردي وبرغموت في افتتاحية مضيئة، بعدها إبرة الراعي والبنفسج والعنبر الرمادي. الباتشولي بيضيف عمق، والمسك والفانيليا بيلطّفوا قاعدة العود الدافئة.",
+    "brand": "SIYAG",
+    "family": "woody",
+    "concentration": "parfum",
+    "audience": "men",
+    "topNotes": [
+      "Pink Pepper | فلفل وردي",
+      "Bergamot | برغموت",
+      "Geranium | إبرة الراعي"
+    ],
+    "heartNotes": [
+      "Ambergris | عنبر رمادي",
+      "Patchouli | باتشولي",
+      "Violet | بنفسج"
+    ],
+    "baseNotes": [
+      "Musk | مسك",
+      "Agarwood (Oud) | عود",
+      "Vanilla | فانيليا"
+    ],
+    "images": [
+      "/brand/numbered/siyag-22-studio.webp",
+      "/brand/numbered/siyag-22-photo.webp"
+    ],
+    "featured": false,
+    "collections": [
+      "signature"
+    ],
+    "inspiration": {
+      "nameEn": "Arabian Oud Al Fareed",
+      "nameAr": "العربية للعود الفريد",
+      "descriptionEn": "Inspired by Al Fareed by Arabian Oud.",
+      "descriptionAr": "مستوحى من عطر الفريد من العربية للعود.",
+      "imageUrl": "/brand/inspiration/al-fareed-3d.webp"
     },
-    {
-      "id": "54213b0c-2967-5c79-bc51-163b816b7819",
-      "sku": "SIYAG-22-50-FULLBOTTLE",
-      "sizeMl": 50,
-      "format": "fullBottle",
-      "priceMinor": 110000,
-      "compareAtMinor": null,
-      "inStock": false
-    }
-  ],
-  "seo": {
-    "titleEn": "SIYAG 22 · Al Fareed",
-    "descriptionEn": "SIYAG 22, inspired by Arabian Oud Al Fareed. Pink pepper, bergamot, violet, musk and oud."
+    "variants": [
+      {
+        "id": "d94646bf-dd2a-5d3c-8113-b089727ffb2e",
+        "sku": "SIYAG-22-30-FULLBOTTLE",
+        "sizeMl": 30,
+        "format": "fullBottle",
+        "priceMinor": 65000,
+        "compareAtMinor": null,
+        "inStock": false
+      },
+      {
+        "id": "54213b0c-2967-5c79-bc51-163b816b7819",
+        "sku": "SIYAG-22-50-FULLBOTTLE",
+        "sizeMl": 50,
+        "format": "fullBottle",
+        "priceMinor": 110000,
+        "compareAtMinor": null,
+        "inStock": false
+      }
+    ],
+    "seo": {
+      "titleEn": "SIYAG 22 · Al Fareed",
+      "descriptionEn": "SIYAG 22, inspired by Arabian Oud Al Fareed. Pink pepper, bergamot, violet, musk and oud."
+    },
+    "notesImageUrl": "/brand/numbered/siyag-22-studio.webp"
   },
-  "notesImageUrl": "/brand/numbered/siyag-22-studio.webp"
-}
+  {
+    "id": "ed22818f-0e2e-5a5e-83d0-c1e6328b2a48",
+    "slug": "siyag-23",
+    "nameEn": "SIYAG 23",
+    "nameAr": "SIYAG 23",
+    "descriptionEn": "A warm flash of spice gives way to white flowers and soft musk. Indonesian patchouli brings an earthy depth, softened by vanilla and woods.",
+    "descriptionAr": "بداية دافية من التوابل، بعدها زهور بيضا ومسك ناعم. أوراق الباتشولي الإندونيسي بتدي العطر عمق ترابي، والفانيليا والأخشاب بتنعّم أثره.",
+    "brand": "SIYAG",
+    "family": "floral",
+    "concentration": "parfum",
+    "audience": "women",
+    "topNotes": [
+      "Spices | توابل"
+    ],
+    "heartNotes": [
+      "White Flowers | زهور بيضاء",
+      "Musk | مسك"
+    ],
+    "baseNotes": [
+      "Indonesian Patchouli Leaf | أوراق الباتشولي الإندونيسي",
+      "Vanilla | فانيليا",
+      "Woody Notes | نوتات خشبية"
+    ],
+    "images": [
+      "/brand/numbered/siyag-23-studio.webp",
+      "/brand/numbered/siyag-23-photo.webp"
+    ],
+    "featured": false,
+    "collections": [
+      "signature"
+    ],
+    "inspiration": {
+      "nameEn": "Narciso Rodriguez Patchouli Musc",
+      "nameAr": "نارسيسو رودريغز باتشولي مسك",
+      "descriptionEn": "Inspired by Narciso Rodriguez Patchouli Musc.",
+      "descriptionAr": "مستوحى من نارسيسو رودريغز باتشولي مسك.",
+      "imageUrl": "/brand/inspiration/patchouli-musc.webp"
+    },
+    "variants": [
+      {
+        "id": "ef303b30-f333-5da5-8ced-0efd7215ba3f",
+        "sku": "SIYAG-23-30-FULLBOTTLE",
+        "sizeMl": 30,
+        "format": "fullBottle",
+        "priceMinor": 38000,
+        "compareAtMinor": null,
+        "inStock": false
+      },
+      {
+        "id": "bcda51f7-8626-537d-8faa-0fd739619788",
+        "sku": "SIYAG-23-50-FULLBOTTLE",
+        "sizeMl": 50,
+        "format": "fullBottle",
+        "priceMinor": 65000,
+        "compareAtMinor": null,
+        "inStock": false
+      }
+    ],
+    "seo": {
+      "titleEn": "SIYAG 23",
+      "descriptionEn": "A warm flash of spice gives way to white flowers and soft musk. Indonesian patchouli brings an earthy depth, softened by vanilla and woods."
+    },
+    "notesImageUrl": "/brand/numbered/siyag-23-studio.webp"
+  }
 ];
 export const publishedCollections:Collection[]=[
   {

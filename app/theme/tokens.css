@@ -234,6 +234,11 @@
   --skeleton-line-height: 1em;
   --skeleton-line-width: 8rem;
   --skeleton-image-width: 64px;
+  --poudree-surface: linear-gradient(140deg, var(--white), color-mix(in srgb, var(--poudree-rose) 14%, var(--white)));
+  --poudree-rose: #d6a6b7;
+  --poudree-glitter: #b48d53;
+  --poudree-spark-size: 6px;
+  --poudree-spark-duration: 6s;
   --glass-highlight: none;
   --checkout-action-surface: linear-gradient(120deg, color-mix(in srgb, var(--white) 17%, transparent), transparent 45%), linear-gradient(110deg, color-mix(in srgb, var(--ink) 94%, transparent), color-mix(in srgb, var(--dark) 94%, transparent));
   --checkout-action-edge: color-mix(in srgb, var(--sage) 60%, transparent);

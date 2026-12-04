@@ -86,6 +86,13 @@ export function StoreProvider({children,demo}:{children:ReactNode;demo:boolean})
         }
       } catch {}
     }
+    if(readLocal("siyag-patchouli-23-migrated")!=="1"){
+      try{
+        const existing=JSON.parse(readLocal(wishlistKey)||"[]");
+        if(Array.isArray(existing))writeLocal(wishlistKey,JSON.stringify([...new Set(existing.map(slug=>slug==="siyag-13"?"siyag-23":slug))]));
+        writeLocal("siyag-patchouli-23-migrated","1");
+      }catch{}
+    }
     function restoreSaved(){
       try{
         const items:unknown=JSON.parse(readLocal(wishlistKey)||"[]");

@@ -137,7 +137,7 @@ export function ProductDetail({product,variantId}:{product:Product;variantId?:st
     window.history.replaceState(window.history.state,"",url);
   }
   const gallery=[...new Set([variantImage(product,v),...product.images].filter((src):src is string=>!!src))];
-  return <main className="product-detail-main">
+  return <main className="product-detail-main" data-fragrance={product.slug==="siyag-13"&&product.inspiration?.nameEn==="Narciso Rodriguez Narciso Poudrée"?"poudree":undefined}>
     <div className="container product-page">
       <div className="crumb"><Link href="/">{tr("Home","الرئيسية")}</Link><span>/</span><Link href="/shop">{tr("Fragrances","العطور")}</Link><span>/</span><span>{title}</span></div>
       <div className="product-layout">
@@ -146,6 +146,7 @@ export function ProductDetail({product,variantId}:{product:Product;variantId?:st
           {gallery.length>1&&<div className="gallery-thumbs">{gallery.map((src,i)=><button type="button" key={src+i} aria-pressed={src===(activeImage||gallery[0])} aria-label={tr(`Show image ${i+1}`,`اعرض صورة ${i+1}`)} onClick={()=>setActiveImage(src)}><StoreImage src={imageUrl(src)} alt="" sizes="64px" width={64} height={70} loading="lazy"/></button>)}</div>}
         </div>
         <div className="product-info">
+          {product.slug==="siyag-13"&&product.inspiration?.nameEn==="Narciso Rodriguez Narciso Poudrée"&&<div className="product-glitter" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>}
           <div className="eyebrow">SIYAG PARFUMS</div><h1>{title}</h1><AudienceLabel product={product}/>
           <div className="product-detail-meta">{concentrations[product.concentration]?.[ar?1:0]} {product.family!=="other"&&<><span>·</span> {families[product.family]?.[ar?1:0]}</>}</div>
           <Price variant={v}/>

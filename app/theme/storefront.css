@@ -3215,6 +3215,19 @@ body select:disabled {opacity:.55;cursor:not-allowed}
 .whatsapp-chat:hover {filter:brightness(.94)}
 .whatsapp-chat:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
 body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
+.product-detail-main[data-fragrance=poudree] .product-info {position:relative;isolation:isolate;background:var(--poudree-surface)}
+.product-glitter {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.product-glitter i {position:absolute;width:var(--poudree-spark-size);height:var(--poudree-spark-size);background:var(--poudree-glitter);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.28;animation:poudree-shimmer var(--poudree-spark-duration) ease-in-out infinite alternate}
+.product-glitter i:nth-child(1) {left:8%;top:7%}
+.product-glitter i:nth-child(2) {left:89%;top:13%;animation-delay:-2s}
+.product-glitter i:nth-child(3) {left:95%;top:34%;animation-delay:-4s}
+.product-glitter i:nth-child(4) {left:7%;top:42%;animation-delay:-1s}
+.product-glitter i:nth-child(5) {left:88%;top:58%;animation-delay:-3s}
+.product-glitter i:nth-child(6) {left:4%;top:70%;animation-delay:-5s}
+.product-glitter i:nth-child(7) {left:93%;top:84%;animation-delay:-2s}
+.product-glitter i:nth-child(8) {left:13%;top:94%;animation-delay:-4s}
+@keyframes poudree-shimmer {to {opacity:.58}}
+@media (prefers-reduced-motion:reduce) {.product-glitter i {animation:none}}
 @keyframes skeleton-shimmer {to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce) {.skeleton::after {animation:none;display:none}}
 @media (hover:hover) {

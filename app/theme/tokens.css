@@ -241,6 +241,10 @@
   --campaign-padding: clamp(1rem, 4vw, 4rem);
   --type-campaign-title: clamp(1.25rem, 3.5vw, 3.5rem);
   --campaign-copy-width: 22rem;
+  --campaign-art-width: 64%;
+  --campaign-text-width: 52%;
+  --campaign-art-mask: linear-gradient(to right, transparent, var(--ink) 28%, var(--ink) 90%, transparent);
+  --campaign-art-mask-rtl: linear-gradient(to left, transparent, var(--ink) 28%, var(--ink) 90%, transparent);
   --women-fragrance-rose: #dec1ce;
   --women-fragrance-accent: var(--ink);
   --women-fragrance-paper: #fff9fb;

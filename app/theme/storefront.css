@@ -3215,25 +3215,25 @@ body select:disabled {opacity:.55;cursor:not-allowed}
 .whatsapp-chat:hover {filter:brightness(.94)}
 .whatsapp-chat:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
 body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock-clearance) + env(safe-area-inset-bottom))}
-.product-detail-main[data-fragrance=poudree] {background:var(--poudree-page)}
-.product-detail-main[data-fragrance=poudree] .product-page {position:relative;isolation:isolate}
-.product-detail-main[data-fragrance=poudree] .product-info {background:var(--poudree-surface);border-color:var(--poudree-edge)}
-.product-detail-main[data-fragrance=poudree] .gallery-main {background:var(--poudree-paper);box-shadow:inset 0 0 0 1px var(--poudree-edge)}
-.product-detail-main[data-fragrance=poudree] .product-info h1,
-.product-detail-main[data-fragrance=poudree] .product-info>.price,
-.product-detail-main[data-fragrance=poudree] .profile-notes dt {color:var(--poudree-accent)}
-.product-detail-main[data-fragrance=poudree] .profile-notes {border-color:var(--poudree-edge)}
-.product-detail-main[data-fragrance=poudree] .profile-notes .note-chip {background:color-mix(in srgb,var(--white) 75%,var(--poudree-rose));border-color:var(--poudree-edge)}
-.product-detail-main[data-fragrance=poudree] .note-chip>svg {color:var(--poudree-accent)}
-.product-detail-main[data-fragrance=poudree] .product-inspiration {background:var(--poudree-paper);border-color:var(--poudree-edge);border-inline-start-color:var(--poudree-accent)}
-.product-detail-main[data-fragrance=poudree] .sizes button[aria-pressed=true],
-.product-detail-main[data-fragrance=poudree] .buy-row>.action.ink,
-.product-detail-main[data-fragrance=poudree] .dock-buy {background:var(--poudree-accent);border-color:var(--poudree-accent);color:var(--white)}
-.product-detail-main[data-fragrance=poudree] .buy-now {background:var(--poudree-paper);border-color:var(--poudree-edge);color:var(--poudree-accent)}
-.product-detail-main[data-fragrance=poudree] .product-purchase-dock {background:var(--poudree-surface);border-color:var(--poudree-edge)}
+.product-detail-main[data-fragrance=women] {background:var(--women-fragrance-page)}
+.product-detail-main[data-fragrance=women] .product-page {position:relative;isolation:isolate}
+.product-detail-main[data-fragrance=women] .product-info {background:var(--women-fragrance-surface);border-color:var(--women-fragrance-edge)}
+.product-detail-main[data-fragrance=women] .gallery-main {background:var(--women-fragrance-paper);box-shadow:inset 0 0 0 1px var(--women-fragrance-edge)}
+.product-detail-main[data-fragrance=women] .product-info h1,
+.product-detail-main[data-fragrance=women] .product-info>.price,
+.product-detail-main[data-fragrance=women] .profile-notes dt {color:var(--women-fragrance-accent)}
+.product-detail-main[data-fragrance=women] .profile-notes {border-color:var(--women-fragrance-edge)}
+.product-detail-main[data-fragrance=women] .profile-notes .note-chip {background:color-mix(in srgb,var(--white) 75%,var(--women-fragrance-rose));border-color:var(--women-fragrance-edge)}
+.product-detail-main[data-fragrance=women] .note-chip>svg {color:var(--women-fragrance-accent)}
+.product-detail-main[data-fragrance=women] .product-inspiration {background:var(--women-fragrance-paper);border-color:var(--women-fragrance-edge);border-inline-start-color:var(--women-fragrance-accent)}
+.product-detail-main[data-fragrance=women] .sizes button[aria-pressed=true],
+.product-detail-main[data-fragrance=women] .buy-row>.action.ink,
+.product-detail-main[data-fragrance=women] .dock-buy {background:var(--women-fragrance-accent);border-color:var(--women-fragrance-accent);color:var(--white)}
+.product-detail-main[data-fragrance=women] .buy-now {background:var(--women-fragrance-paper);border-color:var(--women-fragrance-edge);color:var(--women-fragrance-accent)}
+.product-detail-main[data-fragrance=women] .product-purchase-dock {background:var(--women-fragrance-surface);border-color:var(--women-fragrance-edge)}
 .product-glitter {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.product-glitter i {position:absolute;width:var(--poudree-spark-size);height:var(--poudree-spark-size);background:var(--poudree-glitter);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.55;filter:drop-shadow(var(--poudree-glow));animation:poudree-shimmer var(--poudree-spark-duration) ease-in-out infinite alternate}
-.product-glitter i:nth-child(3n) {width:calc(var(--poudree-spark-size) * .55);height:calc(var(--poudree-spark-size) * .55);animation-delay:-1s}
+.product-glitter i {position:absolute;width:var(--women-fragrance-spark-size);height:var(--women-fragrance-spark-size);background:var(--women-fragrance-glitter);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.55;filter:drop-shadow(var(--women-fragrance-glow));animation:women-fragrance-shimmer var(--women-fragrance-spark-duration) ease-in-out infinite alternate}
+.product-glitter i:nth-child(3n) {width:calc(var(--women-fragrance-spark-size) * .55);height:calc(var(--women-fragrance-spark-size) * .55);animation-delay:-1s}
 .product-glitter i:nth-child(3n + 1) {animation-delay:-2.5s}
 .product-glitter i:nth-child(1) {left:4%;top:3%}
 .product-glitter i:nth-child(2) {left:94%;top:5%}
@@ -3259,7 +3259,7 @@ body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock
 .product-glitter i:nth-child(22) {left:3%;top:88%}
 .product-glitter i:nth-child(23) {left:96%;top:92%}
 .product-glitter i:nth-child(24) {left:9%;top:96%}
-@keyframes poudree-shimmer {from {opacity:.35;transform:scale(.7) rotate(-12deg)} to {opacity:.9;transform:scale(1.15) rotate(12deg)}}
+@keyframes women-fragrance-shimmer {from {opacity:.35;transform:scale(.7) rotate(-12deg)} to {opacity:.9;transform:scale(1.15) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce) {.product-glitter i {animation:none;opacity:.65}}
 @keyframes skeleton-shimmer {to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce) {.skeleton::after {animation:none;display:none}}

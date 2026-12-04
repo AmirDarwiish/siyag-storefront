@@ -137,10 +137,10 @@ export function ProductDetail({product,variantId}:{product:Product;variantId?:st
     window.history.replaceState(window.history.state,"",url);
   }
   const gallery=[...new Set([variantImage(product,v),...product.images].filter((src):src is string=>!!src))];
-  const isPoudree=product.slug==="siyag-13"&&product.inspiration?.nameEn==="Narciso Rodriguez Narciso Poudrée";
-  return <main className="product-detail-main" data-fragrance={isPoudree?"poudree":undefined}>
+  const isWomen=product.audience==="women";
+  return <main className="product-detail-main" data-fragrance={isWomen?"women":undefined}>
     <div className="container product-page">
-      {isPoudree&&<div className="product-glitter" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i}/>)}</div>}
+      {isWomen&&<div className="product-glitter" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i}/>)}</div>}
       <div className="crumb"><Link href="/">{tr("Home","الرئيسية")}</Link><span>/</span><Link href="/shop">{tr("Fragrances","العطور")}</Link><span>/</span><span>{title}</span></div>
       <div className="product-layout">
         <div className="gallery">

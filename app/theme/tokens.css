@@ -239,7 +239,11 @@
   --campaign-rose-surface: #fbf0f2;
   --campaign-rose-text: #382b30;
   --campaign-padding: clamp(1rem, 4vw, 4rem);
-  --type-campaign-title: clamp(1.25rem, 3.5vw, 3.5rem);
+  --type-campaign-title: clamp(1.5rem, 4.3vw, 4rem);
+  --campaign-title-weight: 750;
+  --campaign-title-leading: 1.08;
+  --campaign-title-tracking: -.05em;
+  --campaign-label-tracking: .16em;
   --campaign-copy-width: 22rem;
   --campaign-art-width: 64%;
   --campaign-text-width: 52%;
@@ -308,6 +312,10 @@
   --catalog-banner-height: 112px;
 }
 [dir=rtl] {
+  --campaign-title-weight: 600;
+  --campaign-title-leading: 1.4;
+  --campaign-title-tracking: 0;
+  --campaign-label-tracking: 0;
   --select-indicator-position: left 12px center;
   --sans: "Plex Arabic", Manrope, sans-serif;
   --serif: "Plex Arabic", Manrope, sans-serif;
@@ -342,7 +350,11 @@
     --hero-content-space: 28px 24px 20px;
     --control-padding: 12px 14px;
   }
-  [dir=rtl] {--type-body:15px}
+  [dir=rtl] {
+  --campaign-title-weight: 600;
+  --campaign-title-leading: 1.4;
+  --campaign-title-tracking: 0;
+  --campaign-label-tracking: 0;--type-body:15px}
 }
 @media (min-width:1021px) {
  :root {

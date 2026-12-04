@@ -3255,9 +3255,9 @@ body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock
 .home-banner-slide[data-campaign] img {position:absolute;inset-block:0;inset-inline-end:0;width:auto;max-width:var(--campaign-art-width);height:100%;object-fit:contain;mask-image:var(--campaign-art-mask)}
 .home-banner-slide[data-campaign]:dir(rtl) img {mask-image:var(--campaign-art-mask-rtl)}
 .campaign-banner-copy {position:relative;z-index:1;width:var(--campaign-text-width);padding:var(--campaign-padding);display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-5);text-align:start;min-width:0}
-.campaign-banner-copy .eyebrow {color:inherit}
-.campaign-banner-copy h2 {font-size:var(--type-campaign-title);line-height:1.2;margin:0;max-width:var(--campaign-copy-width);text-wrap:balance}
-.campaign-banner-copy p {font-size:var(--type-caption);line-height:1.7;margin:0;text-wrap:balance}
+.campaign-banner-copy .eyebrow {color:inherit;font-weight:600;letter-spacing:var(--campaign-label-tracking);text-transform:uppercase;opacity:.75}
+.campaign-banner-copy h2 {font-family:var(--sans);font-size:var(--type-campaign-title);font-weight:var(--campaign-title-weight);line-height:var(--campaign-title-leading);letter-spacing:var(--campaign-title-tracking);margin:0;max-width:var(--campaign-copy-width);text-wrap:balance}
+.campaign-banner-copy p {font-size:var(--type-caption);font-weight:400;opacity:.8;line-height:1.7;margin:0;text-wrap:balance}
 @keyframes women-fragrance-shimmer {from {opacity:.35;transform:scale(.7) rotate(-12deg)} to {opacity:.9;transform:scale(1.15) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce) {.product-glitter i {animation:none;opacity:.65}}
 @keyframes skeleton-shimmer {to{transform:translateX(100%)}}

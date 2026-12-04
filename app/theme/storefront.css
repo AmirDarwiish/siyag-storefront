@@ -3250,6 +3250,14 @@ body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock
 .product-glitter i:nth-child(22) {left:3%;top:88%}
 .product-glitter i:nth-child(23) {left:96%;top:92%}
 .product-glitter i:nth-child(24) {left:9%;top:96%}
+.home-banner-slide[data-campaign] > a {display:grid;grid-template-columns:1fr 1fr;overflow:hidden;background:var(--campaign-amber-surface);color:var(--campaign-amber-text)}
+.home-banner-slide[data-campaign="campaign-siyag-13"] > a {background:var(--campaign-rose-surface);color:var(--campaign-rose-text)}
+.home-banner-slide[data-campaign] img {grid-column:2;grid-row:1;object-fit:contain;min-height:0}
+.campaign-banner-copy {grid-column:1;grid-row:1;align-self:center;padding:var(--campaign-padding);display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);text-align:start;min-width:0}
+.campaign-banner-copy .eyebrow {color:inherit}
+.campaign-banner-copy h2 {font-size:var(--type-campaign-title);line-height:1.2;margin:0;max-width:var(--campaign-copy-width);text-wrap:balance}
+.campaign-banner-copy p {font-size:var(--type-caption);line-height:1.7;margin:0;text-wrap:balance}
+.campaign-banner-action {display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid currentColor;font-size:var(--type-caption);padding-block:var(--space-2)}
 @keyframes women-fragrance-shimmer {from {opacity:.35;transform:scale(.7) rotate(-12deg)} to {opacity:.9;transform:scale(1.15) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce) {.product-glitter i {animation:none;opacity:.65}}
 @keyframes skeleton-shimmer {to{transform:translateX(100%)}}

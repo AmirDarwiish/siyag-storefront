@@ -234,6 +234,13 @@
   --skeleton-line-height: 1em;
   --skeleton-line-width: 8rem;
   --skeleton-image-width: 64px;
+  --campaign-amber-surface: #24160f;
+  --campaign-amber-text: #fff5e6;
+  --campaign-rose-surface: #fbf0f2;
+  --campaign-rose-text: #382b30;
+  --campaign-padding: clamp(1rem, 4vw, 4rem);
+  --type-campaign-title: clamp(1.25rem, 3.5vw, 3.5rem);
+  --campaign-copy-width: 22rem;
   --women-fragrance-rose: #dec1ce;
   --women-fragrance-accent: var(--ink);
   --women-fragrance-paper: #fff9fb;

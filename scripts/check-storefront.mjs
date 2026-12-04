@@ -91,7 +91,7 @@ console.log('Public catalog visibility checks passed: discovery sizes hidden wit
 
 const {publishedProducts,publishedProduct,publishedPage,publishedCollections}=await source('lib/published-catalog.ts');
 assert.deepEqual(publishedProducts.map(p=>p.slug),Array.from({length:23},(_,i)=>'siyag-'+(i+1)));
-const pricePairs=[[450, 800], [290, 520], [380, 650], [460, 820], [380, 630], [650, 1000], [350, 600], [390, 670], [420, 750], [450, 800], [380, 650], [400, 720], [500, 700], [400, 720], [400, 720], [420, 750], [450, 800], [420, 750], [380, 650], [380, 650], [350, 600], [650, 1100], [380, 650]];
+const pricePairs=[[450, 800], [290, 520], [380, 650], [460, 820], [380, 630], [650, 1000], [350, 600], [390, 670], [420, 750], [450, 800], [380, 650], [400, 720], [350, 600], [400, 720], [400, 720], [420, 750], [450, 800], [420, 750], [380, 650], [380, 650], [350, 600], [650, 1100], [380, 650]];
 for(const [i,p] of publishedProducts.entries()){
  assert.deepEqual(p.variants.map(v=>v.sizeMl),[30,50]);
  assert.deepEqual(p.variants.map(v=>v.priceMinor),pricePairs[i].map(price=>price*100));
@@ -242,5 +242,5 @@ assert.deepEqual(publishedProduct('siyag-22').variants.map(v=>v.priceMinor),[650
 assert.equal(publishedPage(new URLSearchParams('sort=price-desc&sizeMl=50')).data[0].slug,'siyag-22');
 
 assert.equal(publishedProduct('siyag-13').audience,'women');
-assert.deepEqual(publishedProduct('siyag-13').variants.map(v=>v.priceMinor),[50000,70000]);
+assert.deepEqual(publishedProduct('siyag-13').variants.map(v=>v.priceMinor),[35000,60000]);
 assert.notEqual(publishedProduct('siyag-13').id,publishedProduct('siyag-23').id);

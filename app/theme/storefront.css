@@ -2020,17 +2020,17 @@ body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(
   padding:var(--space-7) 0}
 .track-page .review-cta {
   margin-top:var(--space-5)}
+.buy-zone>.buy-now, .product-purchase-dock .dock-buy {
+  background:var(--ink);
+  color:var(--white);
+  border:1px solid var(--ink);
+  border-radius:var(--radius-control)}
 .buy-zone>.buy-now {
   width:100%;
   margin-top:var(--space-5);
-  border:1px solid var(--color-muted);
   min-height:52px;
   justify-content:center;
-  border-radius:var(--radius-surface);
-  font-weight:500;
-  background:var(--ink);
-  border-color:var(--ink);
-  color:var(--color-white)}
+  font-weight:500}
 .purchase-note {
   color:var(--muted);
   text-align:center;
@@ -2239,12 +2239,6 @@ body:has(.checkout-submit-dock) :is(.whatsapp-chat,.consent-panel) {bottom:calc(
 .dock-add {
   color:var(--white);
   background:var(--ink)}
-.dock-buy {
-  background:transparent;
-  color:var(--ink);
-  border:0 !important;
-  border-bottom:1px solid var(--ink) !important;
-  padding-inline:var(--space-3) !important}
 .product-purchase-dock button:disabled {
   opacity:.5}
 .scent-signature {
@@ -3226,10 +3220,7 @@ body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock
 .product-detail-main[data-fragrance=women] .profile-notes .note-chip {background:color-mix(in srgb,var(--white) 75%,var(--women-fragrance-rose));border-color:var(--women-fragrance-edge)}
 .product-detail-main[data-fragrance=women] .note-chip>svg {color:var(--women-fragrance-accent)}
 .product-detail-main[data-fragrance=women] .product-inspiration {background:var(--women-fragrance-paper);border-color:var(--women-fragrance-edge);border-inline-start-color:var(--women-fragrance-accent)}
-.product-detail-main[data-fragrance=women] .sizes button[aria-pressed=true],
-.product-detail-main[data-fragrance=women] .buy-row>.action.ink,
-.product-detail-main[data-fragrance=women] .dock-buy {background:var(--women-fragrance-accent);border-color:var(--women-fragrance-accent);color:var(--white)}
-.product-detail-main[data-fragrance=women] .buy-now {background:var(--women-fragrance-paper);border-color:var(--women-fragrance-edge);color:var(--women-fragrance-accent)}
+.product-detail-main[data-fragrance=women] .sizes button[aria-pressed=true] {background:var(--women-fragrance-accent);border-color:var(--women-fragrance-accent);color:var(--white)}
 .product-detail-main[data-fragrance=women] .product-purchase-dock {background:var(--women-fragrance-surface);border-color:var(--women-fragrance-edge)}
 .product-glitter {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 .product-glitter i {position:absolute;width:var(--women-fragrance-spark-size);height:var(--women-fragrance-spark-size);background:var(--women-fragrance-glitter);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.55;filter:drop-shadow(var(--women-fragrance-glow));animation:women-fragrance-shimmer var(--women-fragrance-spark-duration) ease-in-out infinite alternate}

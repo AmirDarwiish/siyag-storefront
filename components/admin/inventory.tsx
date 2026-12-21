@@ -5,8 +5,10 @@ import {Boxes,RefreshCw,Search,SlidersHorizontal} from "lucide-react";
 import {formats} from "@/lib/store";
 import {loadCatalogDetails} from "@/lib/admin-queries";
 import {loadInventoryIndex} from "@/lib/office-inventory-query";
-import {INVENTORY_KEY,LOW_STOCK_LIMIT,officeInventoryPage,type InventoryRow,type InventoryView} from "@/lib/office-inventory";
+import {INVENTORY_KEY,LOW_STOCK_LIMIT,inventoryVariantHref,officeInventoryPage,type InventoryRow,type InventoryView} from "@/lib/office-inventory";
 import {RowAction,TableFrame,Message,Pagination,useOfficeData} from "./shared";
+import {InventoryVariantPanel} from "./catalog";
+import {useOfficePathname} from "./office-route";
 
 const views:ReadonlyArray<readonly [InventoryView,string]>=[
  ["active","المخزون النشط"],["low","مخزون منخفض"],["inactive","الموقوف والمسودات"],
@@ -14,14 +16,16 @@ const views:ReadonlyArray<readonly [InventoryView,string]>=[
 const formatNumber=(value:number)=>value.toLocaleString("ar-EG");
 
 export function Inventory(){
- const router=useRouter();
+ const router=useRouter(),parts=useOfficePathname().split("/");
+ const editing=parts[4]==="variants"&&!!parts[3]&&!!parts[5];
  const [view,setView]=useState<InventoryView>("active"),[query,setQuery]=useState("");
  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20),[revision,setRevision]=useState(0);
- const {data:rows,error,refreshing}=useOfficeData<InventoryRow[]>(INVENTORY_KEY,revision,0,loadInventoryIndex);
+ const {data:rows,error,refreshing}=useOfficeData<InventoryRow[]>(editing?null:INVENTORY_KEY,revision,30_000,loadInventoryIndex);
  const data=rows&&officeInventoryPage(rows,view,query,page,pageSize);
  const ids=JSON.stringify([...new Set(data?.data.map(row=>row.productId))].sort());
  const detailsLoader=useCallback((signal:AbortSignal)=>loadCatalogDetails(JSON.parse(ids),signal),[ids]);
- const details=useOfficeData<Awaited<ReturnType<typeof loadCatalogDetails>>>(ids!=="[]"?"catalog-details/"+ids:null,revision,0,detailsLoader);
+ const details=useOfficeData<Awaited<ReturnType<typeof loadCatalogDetails>>>(!editing&&ids!=="[]"?"catalog-details/"+ids:null,revision,60_000,detailsLoader);
+ if(editing)return <InventoryVariantPanel id={parts[3]}/>;
  const detailError=details.error||(details.data?.failed?"تعذّر تحميل مقاسات بعض الأصناف؛ رمز SKU ما زال متاحًا.":"");
  return <>
   <div className="office-page-actions">
@@ -49,7 +53,7 @@ export function Inventory(){
       <td dir="ltr"><bdi>{row.sku}</bdi></td>
       <td data-sort-value={row.stock}><span className="office-badge" data-status={row.stock===0?"cancelled":row.stock<=LOW_STOCK_LIMIT?"pending":"confirmed"}>{formatNumber(row.stock)}</span></td>
       <td>{status}</td>
-      <td><RowAction label={`إدارة مخزون ${name} — ${row.sku}`} icon={SlidersHorizontal} onClick={()=>router.push(`/admin/products/${encodeURIComponent(row.productId)}/variants/${encodeURIComponent(row.variantId)}`)}/></td>
+      <td><RowAction label={`إدارة مخزون ${name} — ${row.sku}`} icon={SlidersHorizontal} onClick={()=>router.push(inventoryVariantHref(row.productId,row.variantId))}/></td>
      </tr>;
     })}</tbody>
    </table>

@@ -4,6 +4,8 @@ export type InventoryRow={variantId:string;productId:string;sku:string;nameEn:st
 export type InventoryView="active"|"low"|"inactive";
 export const LOW_STOCK_LIMIT=5;
 export const INVENTORY_KEY="inventory/index";
+export const INVENTORY_ROUTE="/admin/inventory";
+export const inventoryVariantHref=(productId:string,variantId:string)=>`${INVENTORY_ROUTE}/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`;
 
 // Read the inventory index before classifying or paginating it. The API sorts
 // by stock, so deduplicate by variant ID, never by product name or SKU text.

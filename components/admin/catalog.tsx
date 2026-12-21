@@ -12,6 +12,7 @@ import {useOfficePathname} from "./office-route";
 import {loadCatalogIndex,loadCatalogDetails} from "@/lib/admin-queries";
 import {productActions,collectionActions} from "./bulk-actions";
 import {localizedNotes,noteName} from "@/lib/scent-profile";
+import {INVENTORY_ROUTE} from "@/lib/office-inventory";
 import {ProductInspirationEditor} from './product-inspiration';
 
 const blankProduct:AdminProduct={
@@ -58,13 +59,19 @@ export function Products(){
   </>;
 }
 
-function ProductEditor({id,collections,changed}:{id:string;collections?:AdminCollection[];changed:()=>void}){
-  const {data,error}=useOfficeData<AdminProduct>(id?"products/"+id:null);
-  if(id&&!data)return <><Message message={error} error/>{!error&&<p>جارٍ تحميل العطر…</p>}</>;
-  return <ProductForm initial={data??blankProduct} collections={collections} changed={changed}/>;
+export function InventoryVariantPanel({id}:{id:string}){
+  const router=useRouter();
+  const close=()=>router.replace(INVENTORY_ROUTE);
+  return <Panel title="إدارة مخزون الصنف" description="راجع المقاس والكمية المتاحة لهذا الصنف." onClose={close}><ProductEditor key={id} id={id} changed={()=>{}} exitVariant={close}/></Panel>;
 }
 
-function ProductForm({initial,collections,changed}:{initial:AdminProduct;collections?:AdminCollection[];changed:()=>void}){
+function ProductEditor({id,collections,changed,exitVariant}:{id:string;collections?:AdminCollection[];changed:()=>void;exitVariant?:()=>void}){
+  const {data,error}=useOfficeData<AdminProduct>(id?"products/"+id:null);
+  if(id&&!data)return <><Message message={error} error/>{!error&&<p>جارٍ تحميل العطر…</p>}</>;
+  return <ProductForm initial={data??blankProduct} collections={collections} changed={changed} exitVariant={exitVariant}/>;
+}
+
+function ProductForm({initial,collections,changed,exitVariant}:{initial:AdminProduct;collections?:AdminCollection[];changed:()=>void;exitVariant?:()=>void}){
   const router=useRouter(),pathname=useOfficePathname();
   const [drafts,setDrafts]=useState([{key:"first",sku:"",sizeMl:50,format:"fullBottle",price:"",compareAt:"",stock:0,active:true}]);
   const [product,setProduct]=useState(initial);
@@ -114,7 +121,7 @@ function ProductForm({initial,collections,changed}:{initial:AdminProduct;collect
     }catch(error){setFailed(true);setFeedback(error instanceof Error?error.message:"تعذّر حفظ العطر.")}
     finally{setBusy(false)}
   }
-  if(pathname.split("/")[4]==="variants")return variant?<section className="office-detail"><header><h3>{variant.id?`تعديل صنف ${variant.sku}`:"إضافة صنف للمنتج"}</h3><p className="office-help">{product.nameAr} · سعر ومخزون مستقل لكل صنف.</p></header><VariantForm key={variant.id||"new"} productId={product.id} initial={variant} onCancel={()=>setVariant(null)} onSave={value=>{setProduct(current=>({...current,variants:[...current.variants.filter(item=>item.id!==value.id),value]}));if(!variant.id)router.replace(`/admin/products/${product.id}/variants/${value.id}`);changed()}}/></section>:<Message message="الصنف غير موجود." error/>;
+  if(pathname.split("/")[4]==="variants")return variant?<section className="office-detail"><header><h3>{variant.id?`تعديل صنف ${variant.sku}`:"إضافة صنف للمنتج"}</h3><p className="office-help">{product.nameAr} · سعر ومخزون مستقل لكل صنف.</p></header><VariantForm key={variant.id||"new"} productId={product.id} initial={variant} onCancel={exitVariant??(()=>setVariant(null))} cancelLabel={exitVariant?"العودة للمخزون":undefined} onSave={value=>{setProduct(current=>({...current,variants:[...current.variants.filter(item=>item.id!==value.id),value]}));if(!variant.id)router.replace(`/admin/products/${product.id}/variants/${value.id}`);changed()}}/></section>:<Message message="الصنف غير موجود." error/>;
   return <div className="office-detail">
     {!product.id&&<p className="office-help">المنتج وأصنافه يُحفظوا معًا. لكل صنف سعر ومخزون مستقل.</p>}
     <form className="office-form" onSubmit={save}>
@@ -153,7 +160,7 @@ function ProductForm({initial,collections,changed}:{initial:AdminProduct;collect
   </div>;
 }
 
-function VariantForm({productId,initial,onSave,onCancel}:{productId:string;initial:AdminVariant;onSave:(value:AdminVariant)=>void;onCancel:()=>void}){
+function VariantForm({productId,initial,onSave,onCancel,cancelLabel="العودة للمنتج"}:{productId:string;initial:AdminVariant;onSave:(value:AdminVariant)=>void;onCancel:()=>void;cancelLabel?:string}){
   const [item,setItem]=useState(initial);
   useEffect(()=>{setItem(current=>({...current,stock:initial.stock}))},[initial.stock]);
   const [busy,setBusy]=useState(false);
@@ -194,7 +201,7 @@ function VariantForm({productId,initial,onSave,onCancel}:{productId:string;initi
         <label>السعر قبل الخصم<input name="compare" type="number" min=".01" max={1000000} step=".01" defaultValue={item.compareAtMinor?item.compareAtMinor/100:""}/></label>
         {!item.id&&<label>المخزون الافتتاحي<input name="initialStock" type="number" min={0} max={100000} defaultValue={0} required/></label>}
         <label className="office-check"><input name="active" type="checkbox" defaultChecked={item.active}/> الحجم مفعّل</label>
-      </div><div className="office-tools"><button className="office-button" disabled={busy}>حفظ الحجم</button><button type="button" className="office-button secondary" onClick={onCancel}>العودة للمنتج</button></div>
+      </div><div className="office-tools"><button className="office-button" disabled={busy}>حفظ الحجم</button><button type="button" className="office-button secondary" onClick={onCancel}>{cancelLabel}</button></div>
     </form>
     {!!item.id&&<form className="office-form office-form-section" onSubmit={event=>void submit(event,true)}>
       <h3>تسوية المخزون · المتاح {item.stock}</h3><p className="office-help">اكتب كمية موجبة للإضافة أو سالبة للخصم، وليس إجمالي المخزون الجديد.</p>

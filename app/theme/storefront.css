@@ -726,8 +726,9 @@ textarea {
   gap:var(--space-4);
   padding-block:var(--space-6)}
 .bag-line img {
+  display:block;
   object-fit:cover;
-  border-radius:var(--radius-surface);
+  border-radius:inherit;
   width:68px;
   height:76px}
 .bag-line small {
@@ -738,8 +739,9 @@ textarea {
   color:var(--muted)}
 .bag-line .remove {
   display:block;
-  margin:var(--space-4) 0 0 auto;
-  min-height:36px;
+  margin-block:var(--space-4) 0;
+  margin-inline:auto 0;
+  min-block-size:var(--control-height);
   padding-block:var(--space-3)}
 .bag-total {
   display:flex;
@@ -768,8 +770,8 @@ textarea {
   min-height:27px;
   margin-top:var(--space-2)}
 .bag-line .quantity button {
-  width:36px;
-  min-height:36px}
+  inline-size:var(--space-10);
+  min-block-size:var(--control-height)}
 .toast-live {
   position:fixed;
   inset-inline-start:auto;
@@ -3095,7 +3097,7 @@ body select:focus-visible {outline:2px solid var(--select-focus);outline-offset:
 body select:disabled {opacity:.55;cursor:not-allowed}
 .home-banner-carousel {position:relative;width:min(var(--hero-width),calc(100% - var(--page-gutter)*2));margin:var(--space-6) auto 0;min-width:0;touch-action:pan-y;outline-offset:var(--space-2)}
 .home-banner-carousel:focus-visible {outline:2px solid var(--moss)}
-.home-banner-slides {display:grid;aspect-ratio:16/7;overflow:hidden;border-radius:var(--radius-card);background:var(--color-secondary)}
+.home-banner-slides {display:grid;aspect-ratio:16/7;overflow:hidden;border-radius:var(--radius-card);background:var(--image-placeholder-surface) var(--image-placeholder-art) center/var(--image-placeholder-size) auto no-repeat}
 .home-banner-slide {grid-area:1/1;min-width:0;min-height:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--motion-reveal) var(--ease-out),visibility var(--motion-reveal)}
 .home-banner-slide[data-active=true] {opacity:1;visibility:visible;pointer-events:auto}
 .home-banner-slide>a {display:block;width:100%;height:100%}
@@ -3258,6 +3260,19 @@ body:has(.product-purchase-dock) .whatsapp-chat {bottom:calc(var(--whatsapp-dock
 .campaign-banner-copy .eyebrow {color:inherit;font-weight:600;letter-spacing:var(--campaign-label-tracking);text-transform:uppercase;opacity:.75}
 .campaign-banner-copy h2 {font-family:var(--sans);font-size:var(--type-campaign-title);font-weight:var(--campaign-title-weight);line-height:var(--campaign-title-leading);letter-spacing:var(--campaign-title-tracking);margin:0;max-width:var(--campaign-copy-width);text-wrap:balance}
 .campaign-banner-copy p {font-size:var(--type-caption);font-weight:400;opacity:.8;line-height:1.7;margin:0;text-wrap:balance}
+
+/* Storefront bag rhythm and controls use the same theme in drawers and full pages. */
+.bag-title-row {display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.bag-item-count {display:inline-flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-5);border:var(--border-fine);border-radius:var(--radius-pill);background:var(--color-secondary);font-variant-numeric:tabular-nums;font-size:var(--type-caption)}
+.bag-empty-mark {display:grid;place-items:center;inline-size:var(--space-12);block-size:var(--space-12);border-radius:var(--radius-pill);border:var(--border-fine);background:var(--color-secondary)}
+.bag-empty>strong {font-size:var(--type-lead)}
+.bag-empty>p {margin:0}
+.bag-line>a {display:block;align-self:start;border-radius:var(--radius-control);overflow:hidden;background:var(--image-placeholder-surface)}
+.bag-line-end {min-inline-size:0;text-align:end}
+.bag-delivery-note {font-size:var(--type-caption);margin-block:var(--space-4) 0}
+.bag-secondary-actions {display:flex;gap:0 var(--space-5);flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bag-secondary-actions>a {display:inline-flex;align-items:center;min-block-size:var(--control-height)}
+
 @keyframes women-fragrance-shimmer {from {opacity:.35;transform:scale(.7) rotate(-12deg)} to {opacity:.9;transform:scale(1.15) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce) {.product-glitter i {animation:none;opacity:.65}}
 @keyframes skeleton-shimmer {to{transform:translateX(100%)}}
@@ -4100,4 +4115,9 @@ to {
 }
 @media (max-height:520px) and (min-width:480px) {
  .mood-finder-modal .journey-options {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:380px){
+ .bag-line,.cart-content .bag-line {gap:var(--space-4);grid-template-columns:var(--space-11) minmax(0,1fr) auto}
+ .bag-line img,.cart-content .bag-line>a>img {inline-size:var(--space-11);block-size:auto;aspect-ratio:1}
+ .bag-line .quantity button {inline-size:var(--space-9)}
 }

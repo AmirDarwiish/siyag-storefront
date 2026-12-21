@@ -131,6 +131,9 @@ assert.equal(nextImageAttempt('optimized'),'original');
 assert.equal(nextImageAttempt('original'),'fallback');
 assert.equal(nextImageAttempt('fallback'),'fallback','a failed fallback must never trigger a retry loop');
 assert(imagePlaceholderSource.startsWith('data:image/'),'fallback must not need a network request');
+for(const missing of ['', '   ', '/brand/fallback.svg'])assert.deepEqual(storeImageSource(missing),{src:imagePlaceholderSource,optimize:false});
+assert.equal(storeImageSource('/brand/fragrance-ingredients.webp').optimize,true);
+
 for(const p of publishedProducts){
  for(const src of [...p.images,...(p.notesImageUrl?[p.notesImageUrl]:[])]){
   assert(src.startsWith('/brand/'),'approved product photography must not depend on API media availability');

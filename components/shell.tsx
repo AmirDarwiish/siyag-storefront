@@ -161,21 +161,22 @@ export function Header(){
 
 export function BagContents({page=false}:{page?:boolean}){
   const {cart,setCartOpen,busy,setQuantity,tr,lang,demo,bagNotice}=useStore();
+  const itemCount=cart.lines.reduce((count,line)=>count+line.quantity,0);
   if(!commerce.purchasingEnabled)return null;
   return <div className={page?"cart-content":"bag-content"}>
-    <div className="bag-heading"><div className="eyebrow">SIYAG</div>{page?<h1>{tr("Your bag","حقيبتك")}</h1>:<h2>{tr("Your bag","حقيبتك")}</h2>}<div role="status">{bagNotice&&<p className="bag-notice" data-kind={bagNotice.kind}>{bagNotice.text}</p>}</div></div>
-    {!cart.lines.length&&busy?<div className="bag-empty" role="status" aria-label={tr("Updating bag","جاري تحديث الحقيبة")}><Skeleton shape="image"/><Skeleton shape="line"/></div>:!cart.lines.length?<div className="bag-empty"><ShoppingBag size={28}/><p>{tr("Your chosen fragrances will appear here.","ستظهر هنا العطور التي تضيفها إلى حقيبتك.")}</p><Link href="/shop" className="action ink" onClick={()=>setCartOpen(false)}>{tr("Explore the collection","استكشف التشكيلة")}</Link></div>:<>
+    <div className="bag-heading"><div className="eyebrow">SIYAG</div><div className="bag-title-row">{page?<h1>{tr("Your bag","حقيبتك")}</h1>:<h2>{tr("Your bag","حقيبتك")}</h2>}{itemCount>0&&<span className="bag-item-count"><ShoppingBag size={14} aria-hidden="true"/><span className="sr-only">{tr("Items in your bag","عدد القطع في الحقيبة")}: </span><bdi>{new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-EG").format(itemCount)}</bdi></span>}</div><div role="status">{bagNotice&&<p className="bag-notice" data-kind={bagNotice.kind}>{bagNotice.text}</p>}</div></div>
+    {!cart.lines.length&&busy?<div className="bag-empty" role="status" aria-label={tr("Updating bag","جاري تحديث الحقيبة")}><Skeleton shape="image"/><Skeleton shape="line"/></div>:!cart.lines.length?<div className="bag-empty"><div className="bag-empty-mark"><ShoppingBag size={28} aria-hidden="true"/></div><strong>{tr("Your bag is empty","حقيبتك فاضية")}</strong><p>{tr("Explore the collection and find a fragrance that feels like you.","اكتشف التشكيلة واختار العطر اللي يشبهك.")}</p><Link href="/shop" className="action ink" onClick={()=>setCartOpen(false)}>{tr("Explore the collection","استكشف التشكيلة")}</Link></div>:<>
       <div className="bag-lines" aria-busy={busy}>{cart.lines.map(line=><div className="bag-line" key={line.variantId}>
-        <Link href={"/products/"+line.slug+"?variant="+line.variantId} onClick={()=>setCartOpen(false)}><StorePhoto src={imageUrl(line.image)} alt=""/></Link>
+        <Link href={"/products/"+line.slug+"?variant="+line.variantId} aria-label={name(line,lang)} onClick={()=>setCartOpen(false)}><StorePhoto src={imageUrl(line.image)} alt=""/></Link>
         <div><strong>{name(line,lang)}</strong><small>{line.sizeMl} {tr("ml","مل")}</small>{!line.available&&<small className="form-error">{tr("Currently unavailable. Remove this item to continue.","غير متاح حاليًا. احذف المنتج عشان تكمل الطلب.")}</small>}
           <div className="quantity"><button type="button" onClick={()=>setQuantity(line.variantId,line.quantity-1)} aria-label={tr("Decrease quantity","تقليل الكمية")}><Minus size={15}/></button><span>{line.quantity}</span><button type="button" disabled={line.quantity>=20||!line.available} onClick={()=>setQuantity(line.variantId,line.quantity+1)} aria-label={tr("Increase quantity","زيادة الكمية")}><Plus size={15}/></button></div>
         </div>
-        <div><strong>{money(line.quantity*line.unitPriceMinor,lang)}</strong><button className="text-link remove" type="button" onClick={()=>setQuantity(line.variantId,0)}>{tr("Remove","حذف")}</button></div>
+        <div className="bag-line-end"><strong><bdi>{money(line.quantity*line.unitPriceMinor,lang)}</bdi></strong><button className="text-link remove" type="button" aria-label={tr(`Remove ${line.nameEn}`,`حذف ${line.nameAr}`)} onClick={()=>setQuantity(line.variantId,0)}>{tr("Remove","حذف")}</button></div>
       </div>)}</div>
-      <div className="bag-footer"><div className="bag-total"><span>{tr("Subtotal","المجموع الفرعي")}</span><strong>{money(cart.subtotalMinor,lang)}</strong></div>
-      <p className="muted">{demo?tr("Sample products are for design review.","المنتجات التجريبية لمراجعة التصميم."):tr("Shipping and eligible offers are calculated at checkout.","تُحسب رسوم التوصيل والعروض المتاحة عند إتمام الطلب.")}</p>
+      <div className="bag-footer"><div className="bag-total"><span>{tr("Subtotal","المجموع الفرعي")}</span><strong><bdi>{money(cart.subtotalMinor,lang)}</bdi></strong></div>
+      <p className="muted bag-delivery-note">{demo?tr("Sample products are for design review.","المنتجات التجريبية لمراجعة التصميم."):tr("Shipping and eligible offers are calculated at checkout.","تُحسب رسوم التوصيل والعروض المتاحة عند إتمام الطلب.")}</p>
       <Link href="/checkout" className="action ink" onClick={()=>setCartOpen(false)}>{demo?tr("Preview checkout","عاين إتمام الطلب"):tr("Checkout","إتمام الطلب")}<ArrowRight size={16}/></Link>
-      {!page&&<Link className="text-link" href="/cart" onClick={()=>setCartOpen(false)}>{tr("View full bag","عرض الحقيبة كاملة")}</Link>}
+      <div className="bag-secondary-actions">{!page&&<Link className="text-link" href="/cart" onClick={()=>setCartOpen(false)}>{tr("View full bag","عرض الحقيبة كاملة")}</Link>}<Link className="text-link" href="/shop" onClick={()=>setCartOpen(false)}>{tr("Continue shopping","كمّل التسوق")}</Link></div>
       </div>
     </>}
   </div>;

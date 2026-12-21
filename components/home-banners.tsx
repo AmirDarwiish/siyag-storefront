@@ -9,6 +9,8 @@ import {StoreImage} from "./store-image";
 import {journeyBanners,mergeJourneyBanners,journeyPolicy} from "@/lib/fragrance-journeys";
 import {useStore} from "./store-context";
 
+const localHeroBackup='/brand/hero-v2.webp';
+
 export function HomeBanners(){
  const {ar,tr}=useStore();
  const [banners,setBanners]=useState<Content[]|null>(()=>homeCampaignBanners(mergeJourneyBanners([]))),[active,setActive]=useState(0);
@@ -22,6 +24,7 @@ export function HomeBanners(){
  },[]);
  useEffect(()=>{
   const element=region.current;if(!element||!banners||banners.length<2)return;
+  if(typeof IntersectionObserver==='undefined')return;
   let visible=false;const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting},{threshold:.2});observer.observe(element);
   const preference=matchMedia("(prefers-reduced-motion: reduce)");
   const timer=setInterval(()=>{if(!visible||document.hidden||preference.matches||performance.now()<resumeAt.current||element.contains(document.activeElement)||matchMedia("(hover: hover)").matches&&element.matches(":hover"))return;setActive(index=>(index+1)%banners.length)},journeyPolicy.carouselIntervalMs);
@@ -36,9 +39,9 @@ export function HomeBanners(){
    const campaign=fragranceCampaigns.find(item=>item.actionUrl===banner.actionUrl);
    const journey=journeyBanners.find(path=>path.actionUrl===banner.actionUrl);
    const selected=index===active,href=bannerHref(banner.actionUrl),alt=(ar?banner.titleAr:banner.titleEn)||tr("SIYAG fragrances","عطور SIYAG");
-   const photo=<StoreImage src={imageUrl(banner.imageUrl)} alt={alt} width={1600} height={900} sizes={imageSizes.campaign} loading={index===0||index===(active+1)%banners.length?"eager":"lazy"} fetchPriority={index===0?"high":"auto"}/>;
+   const photo=<StoreImage src={banner.imageUrl?imageUrl(banner.imageUrl):localHeroBackup} fallbackSrc={!campaign&&!journey?localHeroBackup:undefined} unoptimized alt={alt} width={1600} height={900} sizes={imageSizes.campaign} loading={index===0||index===(active+1)%banners.length?"eager":"lazy"} fetchPriority={index===0?"high":"auto"}/>;
    return <div className="home-banner-slide" data-journey={!!journey} data-campaign={campaign?.slug} key={banner.slug} data-active={selected} aria-hidden={!selected} inert={!selected}>{href?<Link href={href} prefetch={!journey} tabIndex={selected?0:-1} aria-label={campaign?(ar?campaign.actionAr:campaign.actionEn):alt}>{photo}{campaign&&<div className="campaign-banner-copy"><span className="eyebrow" dir="ltr">SIYAG {campaign.slug.split("-").at(-1)}</span><h2>{ar?campaign.titleAr:campaign.titleEn}</h2><p>{ar?campaign.textAr:campaign.textEn}</p></div>}{journey&&<div className="journey-banner-copy"><h2>{ar?journey.titleAr:journey.titleEn}</h2><p>{ar?journey.textAr:journey.textEn}</p></div>}</Link>:photo}</div>;
-  }):<div className="home-banner-slide" data-active={true}><Link href="/shop"><StoreImage src="/brand/hero-v2.webp" alt={tr('Explore SIYAG fragrances','اكتشف عطور SIYAG')} width={1600} height={900} sizes={imageSizes.campaign} fetchPriority="high"/></Link></div>}</div>
+  }):<div className="home-banner-slide" data-active={true}><Link href="/shop"><StoreImage src={localHeroBackup} unoptimized alt={tr('Explore SIYAG fragrances','اكتشف عطور SIYAG')} width={1600} height={900} sizes={imageSizes.campaign} fetchPriority="high"/></Link></div>}</div>
   {banners&&banners.length>1&&<nav className="home-banner-pagination" aria-label={tr("Banner pages","صفحات البانر")}>{banners.map((banner,index)=><button type="button" key={banner.slug} className="home-rail-dot" aria-label={tr(`Show banner ${index+1} of ${banners.length}`,`عرض البانر ${index+1} من ${banners.length}`)} aria-current={active===index?"true":undefined} onClick={()=>choose(index)}><span/></button>)}</nav>}
  </section>;
 }

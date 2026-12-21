@@ -3,6 +3,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {connectOfficeCache,loadOffice} from "@/lib/admin-cache";
 import {loadCatalogIndex} from "@/lib/admin-queries";
+import {loadInventoryIndex} from "@/lib/office-inventory-query";
+import {INVENTORY_KEY} from "@/lib/office-inventory";
 import {OfficeRouteContext} from "./office-route";
 import {OfficeDataStatus} from "./office-data-status";
 import {usePathname,useRouter} from "next/navigation";
@@ -138,8 +140,8 @@ export function AdminDashboard(){
     </section>
   </main>;
 
-  const renderPanel=(id:string)=>id==="overview"?<Overview role={role} navigate={navigate} createProduct={()=>editProduct("")}/>:id==="inventory"?<Inventory editProduct={editProduct}/>:id==="products"?<Products/>:id==="storefront"?<StorefrontContent/>:id==="collections"?<Collections/>:id==="orders"?<Orders/>:id==="shipping"?<ShippingOptions/>:id==="staff"?<Staff/>:id==="reviews"?<ReviewModeration/>:id==="integrations"?<IntegrationSettings/>:<JourneyDashboard/>;
-  function prefetchPanel(id:string){router.prefetch("/admin/"+id);if(id==="products")void loadOffice("catalog/index",loadCatalogIndex).catch(()=>{});else{const query:Record<string,string>={orders:"orders?pageSize=20&pageNumber=1",inventory:"inventory?pageSize=30&pageNumber=1&maximumStock=5",collections:"collections",shipping:"shipping",staff:"staff",overview:role==="Owner"?"reports/summary":role==="Catalog"?"products?pageSize=1":"orders?status=pending&pageSize=5",journey:"reports/journey?days=30"};const path=query[id];if(path)void loadOffice(path,signal=>office(path,{signal})).catch(()=>{})}}
+  const renderPanel=(id:string)=>id==="overview"?<Overview role={role} navigate={navigate} createProduct={()=>editProduct("")}/>:id==="inventory"?<Inventory/>:id==="products"?<Products/>:id==="storefront"?<StorefrontContent/>:id==="collections"?<Collections/>:id==="orders"?<Orders/>:id==="shipping"?<ShippingOptions/>:id==="staff"?<Staff/>:id==="reviews"?<ReviewModeration/>:id==="integrations"?<IntegrationSettings/>:<JourneyDashboard/>;
+  function prefetchPanel(id:string){router.prefetch("/admin/"+id);if(id==="products")void loadOffice("catalog/index",loadCatalogIndex).catch(()=>{});else if(id==="inventory")void loadOffice(INVENTORY_KEY,loadInventoryIndex).catch(()=>{});else{const query:Record<string,string>={orders:"orders?pageSize=20&pageNumber=1",collections:"collections",shipping:"shipping",staff:"staff",overview:role==="Owner"?"reports/summary":role==="Catalog"?"products?pageSize=1":"orders?status=pending&pageSize=5",journey:"reports/journey?days=30"};const path=query[id];if(path)void loadOffice(path,signal=>office(path,{signal})).catch(()=>{})}}
 
   const groups=[{label:"إدارة المتجر",ids:["overview","orders","products","inventory","collections","storefront"]},{label:"العملاء والتسويق",ids:["journey","reviews"]},{label:"الفريق والإعدادات",ids:["shipping","integrations","staff"]}];
   const initials=(user?.name??"S").trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("");

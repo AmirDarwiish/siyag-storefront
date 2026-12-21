@@ -25,13 +25,13 @@ const slugPattern="[a-z0-9]+(?:-[a-z0-9]+)*";
 const variantOrder=(variants:AdminVariant[])=>[...variants].sort((a,b)=>a.sizeMl-b.sizeMl);
 
 export function Products(){
-  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20),[query,setQuery]=useState(""),[filter,setFilter]=useState("all");
+  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20),[query,setQuery]=useState(""),[filter,setFilter]=useState<"published"|"draft">("published");
   const {editor:editing,open:setEditing,close:closeEditor}=useEditorRoute("products");
   const [revision,setRevision]=useState(0);
   const {data:products,error}=useOfficeData<ProductSummary[]>("catalog/index",revision,60000,loadCatalogIndex);
   const {data:collections,error:collectionError}=useOfficeData<AdminCollection[]>("collections");
   const term=query.trim().toLocaleLowerCase();
-  const filtered=products?.filter(p=>(filter==="all"||(filter==="published"?p.published:!p.published))&&(!term||[p.nameAr,p.nameEn,p.slug].some(value=>value.toLocaleLowerCase().includes(term))));
+  const filtered=products?.filter(p=>p.published===(filter==="published")&&(!term||[p.nameAr,p.nameEn,p.slug].some(value=>value.toLocaleLowerCase().includes(term))));
   const currentPage=Math.min(page,Math.max(1,Math.ceil((filtered?.length??0)/pageSize)));
   const rows=filtered?.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const visibleIds=JSON.stringify(editing===null?rows?.map(row=>row.id)??[]:[]);
@@ -41,8 +41,8 @@ export function Products(){
   const detailError=detailResource.error||(detailResource.data?.failed?"تعذّر التحقق من بعض تفاصيل المنتجات. أعد التحديث قبل اتخاذ إجراء.":"");
   if(editing!==null)return <Panel title={editing?"إدارة العطر":"إضافة عطر"} description="البيانات، الصور، الأحجام والأسعار والمخزون" onClose={closeEditor}><Message message={collectionError} error/><ProductEditor id={editing} collections={collections} changed={()=>setRevision(value=>value+1)}/></Panel>;
   return <>
-    <div className="office-toolbar"><p>{products?`${products.length} منتج في الكتالوج`:"جارٍ تحميل الكتالوج…"}</p><div className="office-tools"><button className="office-icon" aria-label="تحديث المنتجات" onClick={()=>setRevision(v=>v+1)}><RefreshCw size={17}/></button><button className="office-button" onClick={()=>setEditing("")}><Plus size={17}/> إضافة عطر</button></div></div>
-    <div className="office-list-controls"><div className="office-tabs" role="group" aria-label="حالة المنتج">{[["all","الكل"],["published","منشور"],["draft","مسودة"]].map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPage(1)}}>{label}</button>)}</div><label className="office-search"><Search size={17}/><input aria-label="البحث في المنتجات" placeholder="اسم المنتج أو المعرّف…" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/></label></div>
+    <div className="office-toolbar"><p>{filtered?`${filtered.length.toLocaleString("ar-EG")} منتج في العرض الحالي`:error?"الكتالوج غير متاح الآن":"جارٍ تحميل الكتالوج…"}</p><div className="office-tools"><button className="office-icon" aria-label="تحديث المنتجات" onClick={()=>setRevision(v=>v+1)}><RefreshCw size={17}/></button><button className="office-button" onClick={()=>setEditing("")}><Plus size={17}/> إضافة عطر</button></div></div>
+    <div className="office-list-controls"><div className="office-tabs" role="group" aria-label="حالة المنتج">{([["published","المنتجات المنشورة"],["draft","مسودات المنتجات"]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPage(1)}}>{label}</button>)}</div><label className="office-search"><Search size={17}/><input aria-label="البحث في المنتجات" placeholder="اسم المنتج أو المعرّف…" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/></label></div>
     <Message message={error} error/>
     <Message message={detailError} error/>
     <TableFrame label="قائمة المنتجات" actions total={filtered?.length} offset={(currentPage-1)*pageSize} scope={`${query}|${filter}|${currentPage}`} bulkActions={productActions()} onBulkComplete={()=>setRevision(v=>v+1)}><table className="office-table"><thead><tr><th>المنتج</th><th>الحالة</th><th>السعر</th><th>المخزون والأحجام</th><th>الأقسام</th><th>الإجراءات</th></tr></thead>
@@ -52,7 +52,7 @@ export function Products(){
         <td data-sort-value={stock}>{detail?<><span className="office-badge" data-status={stock===0?"cancelled":(stock??0)<=5?"pending":"confirmed"}>{stock} قطعة</span><small>{detail.variants.length} حجم · {detail.variants.filter(v=>v.active).length} مفعّل</small></>:"—"}</td>
         <td className="office-wrap-cell">{detail?(detail.collections.map(slug=>collections?.find(c=>c.slug===slug)?.nameAr??slug).join("، ")||"غير مصنّف"):"—"}</td>
         <td><div className="office-row-actions"><RowAction label={`تعديل ${product.nameAr}`} icon={SquarePen} onClick={()=>setEditing(product.id)}/>{product.published&&<RowAction label={`معاينة ${product.nameAr}`} icon={ExternalLink} href={"/products/"+product.slug}/>}</div></td></tr>})}</tbody></table>
-      {!rows?.length&&!error&&<div className="office-empty"><Boxes size={28}/><strong>{!products?"جارٍ تحميل العطور…":products.length?"لا توجد منتجات مطابقة":"ابدأ بأول عطر في مجموعتك"}</strong><p>{products?.length?"جرّب اسمًا آخر أو غيّر حالة العرض.":"احفظ المنتج كمسودة، ثم أضف الأحجام والمخزون قبل النشر."}</p></div>}</TableFrame>
+      {!rows?.length&&!error&&<div className="office-empty"><Boxes size={28}/><strong>{!products?"جارٍ تحميل العطور…":query.trim()?"لا توجد منتجات تطابق البحث":filter==="published"?"لا توجد عطور منشورة":"لا توجد مسودات عطور"}</strong><p>{query.trim()?"جرّب اسمًا أو معرّفًا آخر.":filter==="published"?"افتح مسودات المنتجات لإكمال بيانات العطور قبل نشرها.":"احفظ عطرًا جديدًا كمسودة لإكمال بياناته قبل النشر."}</p></div>}</TableFrame>
     {filtered&&<Pagination data={{data:rows??[],totalCount:filtered.length,totalPages:Math.ceil(filtered.length/pageSize),pageNumber:currentPage,pageSize}} go={setPage} changeSize={setPageSize}/>}
 
   </>;
